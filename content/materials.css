@@ -1,27 +1,50 @@
-/* Attached files. The section uses the markup and classes of Alma's own
-   "Submitted work" section (submitted-files, submitted-file, add, pure-button),
-   so Alma's stylesheet does most of the work; these rules fill the gaps. */
+/* Attached files. The heading and buttons use the classes of Alma's own
+   "Submitted work" section; each file is a chip like the teacher's "Resources"
+   (same markup and look as Alma's .resources li, which Alma only styles inside
+   its own popup, so the rules are repeated here for the task popup too). */
 
-.alma-plus-attached .submitted-file {
-  display: flex;
-  flex-wrap: nowrap !important;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 4px 0;
+.alma-plus-attached .resources {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
-/* Long names wrap beside the edit/delete buttons instead of pushing them down. */
-.alma-plus-attached .submitted-file a {
-  flex: 1;
+.alma-plus-attached .resources li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0.25em;
+  padding: 0.25em 0.5em;
+  border-radius: 0.5em;
+  background: var(--blue, #3fc1c8);
+  color: var(--text-inverse, #fff);
+}
+.alma-plus-attached .resources li a {
   min-width: 0;
   overflow-wrap: anywhere;
+  color: inherit;
 }
 
+/* Small rename / remove icons inside the chip */
 .alma-plus-attached-tools {
-  display: flex;
+  display: inline-flex;
   flex-shrink: 0;
-  gap: 6px;
+  gap: 2px;
 }
+.alma-plus-attached-tools button {
+  padding: 0 3px;
+  border: 0;
+  background: none;
+  font-size: 0.8em;
+  color: inherit;
+  opacity: 0.75;
+  cursor: pointer;
+}
+.alma-plus-attached-tools button:hover {
+  opacity: 1;
+}
+
 /* Buttons keep Alma's own size (15px, 7.5px 15px padding) and spacing, exactly
    like "Upload File / Add from Drive / Add Link" under "Submit your work here". */
 .alma-plus-attached .add {

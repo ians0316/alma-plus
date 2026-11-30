@@ -297,8 +297,9 @@ function closePhotoOnEscape(e) {
 
 // ---- "Attached files" section (used in Alma's popup and in the task popup) ----
 
-// Same markup as Alma's "Submitted work": heading, one line per file with a
-// paperclip, and Alma-style "Upload File" / "Add Link" buttons.
+// Heading, then each file as a chip like the teacher's "Resources" (Alma's own
+// ul.resources / li.attachments markup), then Alma-style "Upload File" /
+// "Add from Drive" / "Add Link" buttons.
 function buildAttachedSection(bucket, ownerId, ownerName = "") {
   const section = mEl("div", "pure-form submitted-files alma-plus-attached");
   section.dataset.owner = `${bucket}:${ownerId}`;
@@ -312,13 +313,15 @@ function buildAttachedSection(bucket, ownerId, ownerName = "") {
     await convertSavedShortcuts(bucket);
     const items = await attachmentsFor(bucket, ownerId);
     section.replaceChildren(mEl("h3", "", "Attached files"), fileInput);
+    const chips = mEl("ul", "resources alma-plus-chips");
+    if (items.length) section.appendChild(chips);
 
     for (const item of items) {
       if (editing?.id === item.id) {
         section.appendChild(linkEditor(item));
         continue;
       }
-      const line = mEl("div", "submitted-file split-flex");
+      const line = mEl("li", "attachments");
       const a = mEl("a");
       a.href = item.kind === "link" ? item.url : "#";
       if (item.kind === "link") {
@@ -332,13 +335,13 @@ function buildAttachedSection(bucket, ownerId, ownerName = "") {
       }
       a.append(mIcon("fa-paperclip"), ` ${item.title}`);
       const tools = mEl("span", "alma-plus-attached-tools");
-      const edit = mEl("button", "pure-button");
+      const edit = mEl("button");
       edit.type = "button";
       edit.setAttribute("aria-label", item.kind === "link" ? "Edit link" : "Rename");
       edit.title = item.kind === "link" ? "Edit link" : "Rename";
       edit.appendChild(mIcon("fa-pencil-alt"));
       edit.addEventListener("click", () => render(item));
-      const del = mEl("button", "pure-button delete");
+      const del = mEl("button", "delete");
       del.type = "button";
       del.setAttribute("aria-label", "Remove Item");
       del.title = "Remove";
@@ -349,9 +352,9 @@ function buildAttachedSection(bucket, ownerId, ownerName = "") {
         render();
         refreshAttachmentClips();
       });
-      tools.append(edit, " ", del);
+      tools.append(edit, del);
       line.append(a, tools);
-      section.appendChild(line);
+      chips.appendChild(line);
     }
 
     if (editing === "new-link" || editing === "new-drive") section.appendChild(linkEditor(null, editing === "new-drive"));
@@ -634,13 +637,13 @@ function buildNotesSection(assignmentId) {
       const line = mEl("div", "submitted-file split-flex alma-plus-note-line");
       line.appendChild(linkifiedParagraph(note.text));
       const tools = mEl("span", "alma-plus-attached-tools");
-      const edit = mEl("button", "pure-button");
+      const edit = mEl("button");
       edit.type = "button";
       edit.title = "Edit note";
       edit.setAttribute("aria-label", "Edit note");
       edit.appendChild(mIcon("fa-pencil-alt"));
       edit.addEventListener("click", () => render(true));
-      const del = mEl("button", "pure-button delete");
+      const del = mEl("button", "delete");
       del.type = "button";
       del.title = "Delete note";
       del.setAttribute("aria-label", "Delete note");
