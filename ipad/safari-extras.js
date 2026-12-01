@@ -2,6 +2,7 @@
 // - an Alma+ button in Alma's top bar that opens the settings menu as a panel
 //   (Chrome has a toolbar icon for it; Safari userscripts don't)
 // - running background jobs (reminder, grade alerts) when an Alma page opens
+// - keeping Alma's left menu collapsed after logging in again or reloading
 
 function __apSettingsPanel() {
   if (document.getElementById("alma-plus-settings-panel")) return;
@@ -58,4 +59,31 @@ async function __apStartBackground() {
   await new Promise((r) => setTimeout(r, 1500));
   __apRunDueAlarms();
   for (const alarm of Object.values(__apStore[ALARMS_KEY] || {})) __apAlarmTimer(alarm);
+}
+
+// Alma remembers a collapsed left menu only in a cookie ("nc=1") that ends with
+// the browser session, and Safari on iPad clears it often (and on log out).
+// Save the choice in Alma+ storage, put it back on every page, and keep the
+// cookie for a year so Alma draws the page collapsed from the start.
+const NAV_KEY = "iPadNavCollapsed";
+async function __apKeepNavCollapsed() {
+  const body = document.body;
+  if (!body?.classList.contains("has-nav")) return;
+  const setCookie = (on) => {
+    document.cookie = on ? "nc=1; path=/; max-age=31536000; secure; samesite=lax" : "nc=; path=/; max-age=0";
+  };
+  const saved = (await chrome.storage.local.get(NAV_KEY))[NAV_KEY];
+  if (saved === true && !body.classList.contains("nav-collapsed")) {
+    body.classList.add("nav-collapsed");
+    document.querySelector('#nav button[aria-label="collapse nav bar"]')?.setAttribute("aria-pressed", "true");
+  }
+  if (saved !== undefined) setCookie(saved);
+  let last = body.classList.contains("nav-collapsed");
+  new MutationObserver(() => {
+    const now = body.classList.contains("nav-collapsed");
+    if (now === last) return;
+    last = now;
+    setCookie(now);
+    chrome.storage.local.set({ [NAV_KEY]: now });
+  }).observe(body, { attributes: true, attributeFilter: ["class"] });
 }

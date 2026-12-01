@@ -145,6 +145,7 @@ section:has(#sync-now) { display: none; } /* Alma Sync hand-off needs a Mac */
 {other_blocks}
 
   __apSettingsButton();
+  __apKeepNavCollapsed();
   __apStartBackground();
 }})();
 """
