@@ -1,14 +1,14 @@
 ## Highlights
-- **📱 iPad: the left menu stays collapsed.** If you collapse Alma's left menu (the « button) in Safari on iPad, it now stays collapsed after you reload the page, open a new tab, or log out and back in.
+- **🎓 Looks more like Alma's own pages.** Three parts of Alma+ now copy the look of the teacher's parts of Alma.
 
 ## Changes
-- Alma only remembers a collapsed menu until the browser session ends, and Safari on iPad ends it often. The iPad version now saves your choice and puts it back on every page.
-- Open the menu again (») and that is remembered too.
-- iPad (Safari) only: nothing changes in the Chrome extension.
-- The Safari version for iPad (`alma-plus.user.js`, attached below) is rebuilt with this.
+- **Recently Updated Grades (Home dashboard):** each grade is now a card like the "In Progress Grade" box on a class page: the class name in small capitals, when it was updated, the big letter grade with the percent under it in a white box, and the assignment name. Two cards per row; click one to open Alma's Assignment Details.
+- **Gradebook tab (class pages):** the table now looks like Alma's Past Assignments table, with bold uppercase dates, gray rows with thin lines, and bigger letter grades with the percent in gray under them. Level colors (green, yellow, red) still work and can still be turned off.
+- **Alerts on iPad (Safari):** grade alerts and reminders now look like Alma's popups, with a dark title bar, a white ×, and a white box with the details.
+- The Safari version for iPad (`alma-plus.user.js`, attached below) is rebuilt to match.
 
 ## How to update
-1. **iPad (Safari):** Userscripts updates the script on its own.
-2. **Chrome:** nothing new to do, but you can copy the zip's files over your Alma+ folder and click reload ↻ on Alma+ in `chrome://extensions` to stay on the same version.
+1. **Chrome:** download the zip below and copy its files over your Alma+ folder, then click reload ↻ on Alma+ in `chrome://extensions`.
+2. **iPad (Safari):** Userscripts updates the script on its own.
 
 > ⚠️ Don't remove the Chrome extension to update — removing it deletes your saved tasks.

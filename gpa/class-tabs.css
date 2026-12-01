@@ -32,31 +32,35 @@ section[data-alma-plus-view="attendance"] > #alma-plus-class-attendance { displa
 .alma-plus-gb-tools label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 .alma-plus-gb-tools select { font-size: 13px; padding: 4px 8px; }
 
+/* Table styled like Alma's own Past Assignments table: #cbcbcb outer border and
+   row lines, 12px bold uppercase headers, gray #eee rows, 12px padding, big
+   letter grade with the percent in gray under it. */
 .alma-plus-gb-scroll {
   overflow-x: auto;
   border: 1px solid #cbcbcb;
-  border-radius: 4px;
 }
 table.alma-plus-gb {
   border: 0;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 13px;
+  font-size: 15px;
+  color: #333;
 }
 table.alma-plus-gb th,
 table.alma-plus-gb td {
   border: 0;
-  border-right: 1px solid #e5e5e5;
-  border-bottom: 1px solid #e5e5e5;
-  padding: 6px;
+  border-bottom: 1px solid #cbcbcb;
+  padding: 12px;
   text-align: center;
   vertical-align: middle;
-  background: #fff;
+  background: #eee;
 }
 table.alma-plus-gb thead th {
   background: #fff;
   color: #333;
-  font-weight: 400;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
   vertical-align: bottom;
 }
 /* left column stays put while scrolling */
@@ -68,21 +72,21 @@ table.alma-plus-gb tr > th:first-child {
   max-width: 220px;
   text-align: left;
   font-weight: 700;
-  background: #f7f8f8;
   border-right: 1px solid #cbcbcb;
 }
 table.alma-plus-gb tr > th:first-child small,
 table.alma-plus-gb tr > th:first-child strong { display: block; }
-table.alma-plus-gb tr > th:first-child small { font-weight: 400; font-size: 12px; margin-top: 2px; }
-table.alma-plus-gb .alma-plus-gb-corner { font-size: 15px; vertical-align: bottom; }
+table.alma-plus-gb tr > th:first-child small { font-weight: 400; font-size: 13.6px; margin-top: 2px; text-transform: none; }
+table.alma-plus-gb tbody tr > th:first-child { font-size: 15px; }
+table.alma-plus-gb .alma-plus-gb-corner { text-transform: none; font-size: 15px; vertical-align: bottom; }
 
-.alma-plus-gb-col { min-width: 52px; cursor: pointer; }
+.alma-plus-gb-col { min-width: 52px; padding: 12px 6px !important; cursor: pointer; }
 .alma-plus-gb-col:hover { background: #f7f8f8 !important; }
-.alma-plus-gb-date { font-size: 11px; color: #5f6163; margin-bottom: 4px; }
+.alma-plus-gb-date { font-size: 12px; font-weight: 700; color: #333; margin-bottom: 6px; }
 .alma-plus-gb-vert {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
-  max-height: 150px;
+  max-height: 160px;
   margin: 0 auto;
   text-align: left;
   white-space: nowrap;
@@ -90,38 +94,41 @@ table.alma-plus-gb .alma-plus-gb-corner { font-size: 15px; vertical-align: botto
   text-overflow: ellipsis;
   line-height: 1.2;
 }
-.alma-plus-gb-vert small { display: block; font-size: 10px; color: #5f6163; }
+.alma-plus-gb-vert { text-transform: none; }
+.alma-plus-gb-vert small { display: block; font-size: 10px; font-weight: 400; color: #5f6163; }
 .alma-plus-gb-vert span { font-weight: 700; }
 .alma-plus-gb-upcoming .alma-plus-gb-vert span { font-weight: 400; color: #5f6163; }
 
 .alma-plus-gb-overall th,
-.alma-plus-gb-overall td { background: #f7f8f8 !important; }
+.alma-plus-gb-overall td { background: #fff !important; }
 
 .alma-plus-gb-score {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 42px;
-  min-height: 34px;
-  padding: 2px 4px;
+  min-width: 52px;
+  min-height: 44px;
+  padding: 4px 6px;
   border: 0;
   border-radius: 4px;
-  background: #f1f1f1;
+  background: #fff;
   color: #333;
   font: inherit;
-  font-weight: 700;
-  line-height: 1.1;
+  font-size: 22.5px;
+  font-weight: 400;
+  line-height: 1.15;
   cursor: pointer;
 }
-.alma-plus-gb-score small { font-size: 10px; font-weight: 400; }
-.alma-plus-gb-none { color: #999; font-weight: 400; }
+.alma-plus-gb-score small { font-size: 13.6px; color: #5f6163; }
+.alma-plus-gb-none { color: #999; font-size: 15px; }
 
 /* level colors, like the teacher gradebook: green good, yellow okay, red low */
 .alma-plus-gb-colors .alma-plus-gb-l4 { background: #9ec583; color: #24401a; }
 .alma-plus-gb-colors .alma-plus-gb-l3 { background: #d3e8c4; color: #33502a; }
 .alma-plus-gb-colors .alma-plus-gb-l2 { background: #fdd28a; color: #5b3d00; }
 .alma-plus-gb-colors .alma-plus-gb-l1 { background: #eb6841; color: #fff; }
+.alma-plus-gb-colors [class*="alma-plus-gb-l"] small { color: inherit; opacity: 0.85; }
 
 /* ---- Attendance for this class ---- */
 .alma-plus-att-summary {

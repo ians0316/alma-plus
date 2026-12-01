@@ -187,7 +187,8 @@ const __apAlarms = {
   onAlarm: { addListener: (fn) => __apAlarmListeners.push(fn) },
 };
 
-// ---- notifications: an Alma-style box in the corner ----
+// ---- notifications: a small box in the corner, styled like Alma's own popups
+// (dark title bar with a white ×, white body) ----
 const __apNoteClick = [];
 
 function __apNotify(id, opts) {
@@ -201,22 +202,21 @@ function __apNotify(id, opts) {
   box.className = "alma-plus-note";
   box.dataset.id = id;
   box.setAttribute("role", "status");
-  const icon = document.createElement("img");
-  icon.src = opts.iconUrl || __AP_ASSETS["layout/icons/icon128.png"];
-  icon.alt = "";
-  const text = document.createElement("div");
+  const head = document.createElement("div");
+  head.className = "alma-plus-note-hd";
   const title = document.createElement("strong");
   title.textContent = opts.title || "Alma+";
-  const body = document.createElement("div");
-  body.textContent = opts.message || "";
-  text.append(title, body);
   const close = document.createElement("button");
   close.type = "button";
   close.className = "alma-plus-note-close";
   close.setAttribute("aria-label", "Close");
   close.textContent = "×";
   close.addEventListener("click", (e) => { e.stopPropagation(); box.remove(); });
-  box.append(icon, text, close);
+  head.append(title, close);
+  const body = document.createElement("div");
+  body.className = "alma-plus-note-bd";
+  body.textContent = opts.message || "";
+  box.append(head, body);
   box.addEventListener("click", () => __apNoteClick.forEach((fn) => fn(id)));
   stack.prepend(box);
   setTimeout(() => box.remove(), 20000);

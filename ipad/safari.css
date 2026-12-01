@@ -10,31 +10,42 @@
   gap: 10px;
   width: min(360px, calc(100vw - 32px));
 }
+/* Styled like Alma's popups (Assignment Details): #414243 title bar with white
+   bold 15px text and a white ×, white body with 15px padding. */
 .alma-plus-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px 14px;
+  overflow: hidden;
   background: #fff;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
-  font-size: 14px;
+  border-radius: 4px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  font-family: proxima-nova, sans-serif;
+  font-size: 15px;
   line-height: 1.35;
   color: #333;
   cursor: pointer;
 }
-.alma-plus-note img { width: 28px; height: 28px; flex-shrink: 0; }
-.alma-plus-note > div { flex: 1; min-width: 0; white-space: pre-line; }
-.alma-plus-note strong { display: block; margin-bottom: 2px; }
+.alma-plus-note-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 10px 12px 15px;
+  background: #414243;
+  border-bottom: 1px solid #ccc;
+  color: #fff;
+  font-weight: 700;
+}
+.alma-plus-note-bd {
+  padding: 15px;
+  white-space: pre-line;
+}
 .alma-plus-note-close {
   border: 0;
   background: none;
-  font-size: 22px;
+  font-size: 24px;
   line-height: 1;
-  color: #888;
+  color: #fff;
   cursor: pointer;
-  padding: 0 2px;
+  padding: 0 4px;
 }
 
 #alma-plus-settings-panel {

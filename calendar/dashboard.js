@@ -252,9 +252,25 @@ function changeRows(changes) {
   });
 }
 
+// Each grade as a card like Alma's "In Progress Grade": small uppercase heading
+// (the class), a dimmed "as of" time, the grade in a white box, then the
+// assignment name. Clicking the card opens Alma's Assignment Details popup.
 function gradeRows(grades) {
   return grades.slice(0, 8).map((g) => {
-    return row({ classLine: `${g.className} · ${whenTimeText(g.updated * 1000)}`, title: g.name, href: g.href, grade: g });
+    const li = dEl("li", "alma-plus-dash-item alma-plus-grade-card");
+    const a = dEl("a");
+    a.href = g.href || "#";
+    if (g.href && /\/home\/assignment\//.test(g.href)) a.dataset.almaModal = "StudentAssignmentDetailsModal";
+    a.title = `${g.className}: ${g.name}`;
+    a.appendChild(dEl("h4", "", g.className));
+    a.appendChild(dEl("small", "updated dimmed", whenTimeText(g.updated * 1000)));
+    const box = dEl("div", "grade");
+    box.append(g.letter || "");
+    if (g.percent) box.appendChild(dEl("small", "dimmed percent", `(${g.percent})`));
+    a.appendChild(box);
+    a.appendChild(dEl("span", "alma-plus-grade-card-name", g.name));
+    li.appendChild(a);
+    return li;
   });
 }
 
