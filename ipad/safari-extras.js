@@ -63,27 +63,36 @@ async function __apStartBackground() {
 
 // Alma remembers a collapsed left menu only in a cookie ("nc=1") that ends with
 // the browser session, and Safari on iPad clears it often (and on log out).
-// Save the choice in Alma+ storage, put it back on every page, and keep the
-// cookie for a year so Alma draws the page collapsed from the start.
+// Save the choice in Alma+ storage, but only when you tap Alma's « / » button
+// (Alma itself may reset the menu to open right after logging in, and that must
+// not count). Put the saved choice back on every page, again a few times while
+// the page finishes loading, and keep the cookie for a year so Alma draws the
+// page collapsed from the start.
 const NAV_KEY = "iPadNavCollapsed";
+const NAV_BTN = '#nav button[aria-label="collapse nav bar"]';
 async function __apKeepNavCollapsed() {
-  const body = document.body;
-  if (!body?.classList.contains("has-nav")) return;
+  if (!document.getElementById("nav")) return;
   const setCookie = (on) => {
     document.cookie = on ? "nc=1; path=/; max-age=31536000; secure; samesite=lax" : "nc=; path=/; max-age=0";
   };
-  const saved = (await chrome.storage.local.get(NAV_KEY))[NAV_KEY];
-  if (saved === true && !body.classList.contains("nav-collapsed")) {
-    body.classList.add("nav-collapsed");
-    document.querySelector('#nav button[aria-label="collapse nav bar"]')?.setAttribute("aria-pressed", "true");
-  }
-  if (saved !== undefined) setCookie(saved);
-  let last = body.classList.contains("nav-collapsed");
-  new MutationObserver(() => {
-    const now = body.classList.contains("nav-collapsed");
-    if (now === last) return;
-    last = now;
-    setCookie(now);
-    chrome.storage.local.set({ [NAV_KEY]: now });
-  }).observe(body, { attributes: true, attributeFilter: ["class"] });
+  let saved = (await chrome.storage.local.get(NAV_KEY))[NAV_KEY];
+  const apply = () => {
+    if (typeof saved !== "boolean") return;
+    setCookie(saved);
+    if (document.body.classList.contains("nav-collapsed") !== saved) {
+      document.body.classList.toggle("nav-collapsed", saved);
+      document.querySelector(NAV_BTN)?.setAttribute("aria-pressed", String(saved));
+    }
+  };
+  apply();
+  window.addEventListener("load", apply, { once: true });
+  [300, 1000, 2500, 5000].forEach((ms) => setTimeout(apply, ms));
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest?.(NAV_BTN)) return;
+    setTimeout(() => {
+      saved = document.body.classList.contains("nav-collapsed");
+      setCookie(saved);
+      chrome.storage.local.set({ [NAV_KEY]: saved });
+    }, 50);
+  }, true);
 }
