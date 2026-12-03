@@ -1290,9 +1290,16 @@ chrome.storage.onChanged.addListener((changes, area) => {
   moveTimer = setTimeout(saveMovingCopy, 1000);
 });
 
+// Tasks changed somewhere else (another tab, or Sync with iPad): show them.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes[STORAGE_KEY] && isTaskPage()) renderCustomRows();
+});
+
 async function init() {
   // Remember which Alma site this is, for the night-before reminder (background.js).
   chrome.storage.local.set({ almaPlusOrigin: location.origin });
+  // Check for changes from your other devices (Sync with iPad, background.js).
+  chrome.runtime.sendMessage({ type: "cloud-sync-soon" }).catch(() => {});
   saveMovingCopy();
   if (!isTaskPage()) return;
   await loadSettings();

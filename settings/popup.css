@@ -167,3 +167,27 @@ footer {
 #test-reminder:disabled {
   opacity: 0.6;
 }
+
+.cloud-help {
+  margin: 2px 0 8px;
+  font-size: 12px;
+  color: #777;
+  line-height: 1.4;
+}
+.cloud-help a {
+  color: #3fc1c8;
+}
+.cloud-token {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.cloud-token input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 12px;
+}

@@ -310,3 +310,318 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
     return true;
   }
 });
+
+// ---- Sync with iPad (GitHub) ----
+// Keeps your tasks, notes and attached files the same on every device with
+// Alma+ (Chrome on a computer, Safari on an iPad). They're kept in one secret
+// gist on your GitHub account, reached with a GitHub token you paste into the
+// settings menu on each device. Each attached file is its own file in the gist.
+// Changes on two devices are merged item by item: an item edited on one device
+// and untouched on the other keeps the edit; deleted on one keeps the delete;
+// edited on both keeps the newer edit.
+
+const CLOUD_TOKEN_KEY = "almaPlusCloudToken";   // this device only
+const CLOUD_STATE_KEY = "almaPlusCloudState";   // { gistId, etag, remote, base, tooBig } this device only
+const CLOUD_STATUS_KEY = "almaPlusCloudStatus";
+const CLOUD_ALARM = "alma-plus-cloud";
+const CLOUD_DESC = "Alma+ sync (used by the Alma+ extension, don't delete)";
+const CLOUD_MAIN = "alma-plus.json";
+const CLOUD_API = "https://api.github.com";
+const CLOUD_TASKS = "almaPlusCustomTasks";
+const CLOUD_NOTES = "almaPlusNotes";
+const CLOUD_FILES = "almaPlusMaterials";
+const CLOUD_SEP = "|"; // bucket|id; neither contains "|"
+
+const cloudBlobName = (id) => `file-${id}.txt`;
+const cloudSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+class CloudError extends Error {}
+
+async function cloudFetch(token, path, opts = {}) {
+  let res;
+  try {
+    res = await fetch(CLOUD_API + path, {
+      ...opts,
+      cache: "no-store",
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: `Bearer ${token}`,
+        ...(opts.body ? { "Content-Type": "application/json" } : {}),
+        ...(opts.headers || {}),
+      },
+    });
+  } catch {
+    throw new CloudError("no internet connection");
+  }
+  if (res.status === 401) throw new CloudError("the GitHub token is wrong or expired. Make a new one.");
+  if (res.status === 403 || (res.status === 404 && path === "/gists")) {
+    throw new CloudError('the GitHub token needs the "gist" box ticked.');
+  }
+  return res;
+}
+
+async function cloudRaw(url) {
+  const res = await fetch(url, { cache: "no-store" }).catch(() => null);
+  if (!res?.ok) throw new CloudError("couldn't download from GitHub");
+  return res.text();
+}
+
+// Finds the Alma+ gist (or makes it the first time). Returns { gist, notModified }.
+async function cloudGetGist(token, state) {
+  if (state.gistId) {
+    const res = await cloudFetch(token, `/gists/${state.gistId}`, state.etag && state.remote ? { headers: { "If-None-Match": state.etag } } : {});
+    if (res.status === 304) return { gist: null, notModified: true };
+    if (res.ok) {
+      state.etag = res.headers.get("ETag");
+      return { gist: await res.json() };
+    }
+    if (res.status !== 404) throw new CloudError(`GitHub said ${res.status}`);
+    // The gist was deleted: start over below.
+    Object.assign(state, { gistId: null, etag: null, remote: null, base: null });
+  }
+  for (let page = 1; page <= 10; page++) {
+    const res = await cloudFetch(token, `/gists?per_page=100&page=${page}`);
+    if (!res.ok) throw new CloudError(`GitHub said ${res.status}`);
+    const list = await res.json();
+    const found = list.find((g) => g.description === CLOUD_DESC);
+    if (found) {
+      state.gistId = found.id;
+      return cloudGetGist(token, state);
+    }
+    if (list.length < 100) break;
+  }
+  const res = await cloudFetch(token, "/gists", {
+    method: "POST",
+    body: JSON.stringify({ description: CLOUD_DESC, public: false, files: { [CLOUD_MAIN]: { content: JSON.stringify({ tasks: {}, notes: {}, files: {} }) } } }),
+  });
+  if (!res.ok) throw new CloudError(`GitHub said ${res.status}`);
+  const gist = await res.json();
+  state.gistId = gist.id;
+  state.etag = null;
+  return { gist };
+}
+
+async function cloudFileText(file) {
+  return file.truncated ? cloudRaw(file.raw_url) : file.content;
+}
+
+// Local data as maps: { tasks: {id: task}, notes: {id: note}, files: {"bucket|id": item without data} }
+function cloudLocalView(tasks, notes, materials) {
+  const files = {};
+  const data = {};
+  for (const [bucket, items] of Object.entries(materials)) {
+    for (const item of items || []) {
+      const { data: d, ...rest } = item;
+      files[bucket + CLOUD_SEP + item.id] = rest;
+      if (d) data[item.id] = d;
+    }
+  }
+  return { tasks: Object.fromEntries(tasks.map((t) => [t.id, t])), notes: { ...notes }, files, data };
+}
+
+function cloudNewer(l, r) {
+  return (r.updated || r.added || "") > (l.updated || l.added || "") ? r : l;
+}
+
+function cloudMerge(base = {}, local = {}, remote = {}) {
+  const out = {};
+  for (const id of new Set([...Object.keys(base), ...Object.keys(local), ...Object.keys(remote)])) {
+    const b = base[id], l = local[id], r = remote[id];
+    let pick;
+    if (b !== undefined) {
+      if (l === undefined && r === undefined) continue;
+      else if (l === undefined) pick = cloudSame(r, b) ? undefined : r; // deleted here
+      else if (r === undefined) pick = cloudSame(l, b) ? undefined : l; // deleted there
+      else if (cloudSame(l, b)) pick = r;
+      else if (cloudSame(r, b)) pick = l;
+      else pick = cloudNewer(l, r);
+    } else {
+      pick = l === undefined ? r : r === undefined ? l : cloudNewer(l, r);
+    }
+    if (pick !== undefined) out[id] = pick;
+  }
+  return out;
+}
+
+// Keeps this device's order, then adds new ones in the other device's order.
+function cloudOrdered(merged, ...orders) {
+  const ids = [];
+  for (const order of orders) for (const id of order) if (id in merged && !ids.includes(id)) ids.push(id);
+  return ids;
+}
+
+let cloudRunning = null;
+let cloudWriting = false;
+let cloudLast = 0;
+
+async function cloudSetStatus(status) {
+  await chrome.storage.local.set({ [CLOUD_STATUS_KEY]: { time: Date.now(), ...status } });
+}
+
+async function cloudSyncOnce() {
+  const token = (await chrome.storage.local.get(CLOUD_TOKEN_KEY))[CLOUD_TOKEN_KEY];
+  if (!token) return;
+  const state = (await chrome.storage.local.get(CLOUD_STATE_KEY))[CLOUD_STATE_KEY] || {};
+  state.tooBig = state.tooBig || {};
+
+  // 1. What's on GitHub now.
+  const { gist, notModified } = await cloudGetGist(token, state);
+  let remote = state.remote;
+  let blobs = state.blobs || {}; // blob file name -> raw_url
+  if (!notModified) {
+    const main = gist.files[CLOUD_MAIN];
+    remote = main ? JSON.parse(await cloudFileText(main)) : {};
+    blobs = Object.fromEntries(Object.entries(gist.files).filter(([n]) => n !== CLOUD_MAIN).map(([n, f]) => [n, f.raw_url]));
+  }
+  remote = { tasks: {}, notes: {}, files: {}, ...(remote || {}) };
+
+  // 2. What's on this device.
+  const got = await chrome.storage.local.get([CLOUD_TASKS, CLOUD_NOTES, CLOUD_FILES]);
+  const local = cloudLocalView(got[CLOUD_TASKS] || [], got[CLOUD_NOTES] || {}, got[CLOUD_FILES] || {});
+  // Files GitHub wouldn't take stay on this device only.
+  const tooBigKeys = Object.keys(local.files).filter((k) => state.tooBig[local.files[k].id]);
+  const localShared = { ...local.files };
+  tooBigKeys.forEach((k) => delete localShared[k]);
+
+  // 3. Merge.
+  const base = state.base || { tasks: {}, notes: {}, files: {} };
+  const merged = {
+    tasks: cloudMerge(base.tasks, local.tasks, remote.tasks),
+    notes: cloudMerge(base.notes, local.notes, remote.notes),
+    files: cloudMerge(base.files, localShared, remote.files),
+  };
+
+  // 4. Download files that are new to this device.
+  const data = { ...local.data };
+  for (const item of Object.values(merged.files)) {
+    if (item.kind === "link" || data[item.id]) continue;
+    const url = blobs[cloudBlobName(item.id)];
+    if (url) data[item.id] = await cloudRaw(url);
+  }
+
+  // 5. Save on this device if anything changed.
+  const tasks = cloudOrdered(merged.tasks, (got[CLOUD_TASKS] || []).map((t) => t.id), Object.keys(remote.tasks)).map((id) => merged.tasks[id]);
+  const fileKeys = cloudOrdered(merged.files, Object.keys(local.files), Object.keys(remote.files));
+  const materials = Object.fromEntries(Object.keys(got[CLOUD_FILES] || {}).map((b) => [b, []]));
+  for (const key of [...fileKeys, ...tooBigKeys]) {
+    const [bucket] = key.split(CLOUD_SEP);
+    const item = merged.files[key] || local.files[key];
+    (materials[bucket] = materials[bucket] || []).push(data[item.id] ? { ...item, data: data[item.id] } : item);
+  }
+  const writes = {};
+  if (!cloudSame(tasks, got[CLOUD_TASKS] || [])) writes[CLOUD_TASKS] = tasks;
+  if (!cloudSame(merged.notes, got[CLOUD_NOTES] || {})) writes[CLOUD_NOTES] = merged.notes;
+  if (!cloudSame(materials, got[CLOUD_FILES] || {})) writes[CLOUD_FILES] = materials;
+  if (Object.keys(writes).length) {
+    // Something changed here while syncing: try again in a moment instead of overwriting it.
+    const now = await chrome.storage.local.get([CLOUD_TASKS, CLOUD_NOTES, CLOUD_FILES]);
+    if (!cloudSame(now, got)) return "again";
+    cloudWriting = true;
+    try {
+      await chrome.storage.local.set(writes);
+    } finally {
+      cloudWriting = false;
+    }
+  }
+
+  // 6. Send to GitHub if it's different there.
+  let pushed = false;
+  for (const item of Object.values(merged.files)) {
+    const name = cloudBlobName(item.id);
+    if (item.kind === "link" || blobs[name] || !data[item.id]) continue;
+    const res = await cloudFetch(token, `/gists/${state.gistId}`, { method: "PATCH", body: JSON.stringify({ files: { [name]: { content: data[item.id] } } }) });
+    pushed = true;
+    if (res.ok) {
+      blobs[name] = "pending";
+    } else {
+      // Too big for GitHub: keep it on this device only.
+      state.tooBig[item.id] = true;
+      const key = Object.keys(merged.files).find((k) => merged.files[k] === item);
+      delete merged.files[key];
+    }
+  }
+  const wanted = new Set(Object.values(merged.files).filter((i) => i.kind !== "link").map((i) => cloudBlobName(i.id)));
+  const gone = Object.keys(blobs).filter((n) => !wanted.has(n));
+  const doc = { tasks: merged.tasks, notes: merged.notes, files: merged.files };
+  if (gone.length || !cloudSame(doc, remote)) {
+    const files = { [CLOUD_MAIN]: { content: JSON.stringify(doc) } };
+    gone.forEach((n) => { files[n] = null; });
+    const res = await cloudFetch(token, `/gists/${state.gistId}`, { method: "PATCH", body: JSON.stringify({ files }) });
+    if (!res.ok) throw new CloudError(`GitHub said ${res.status}`);
+    pushed = true;
+  }
+  if (pushed) {
+    // Read it back next time (new raw links, new ETag).
+    state.etag = null;
+    state.remote = null;
+    state.blobs = null;
+  } else if (!notModified) {
+    state.remote = remote;
+    state.blobs = blobs;
+  }
+
+  state.base = doc;
+  await chrome.storage.local.set({ [CLOUD_STATE_KEY]: state });
+  const nFiles = Object.keys(doc.files).length;
+  await cloudSetStatus({
+    ok: true,
+    tasks: Object.keys(doc.tasks).length,
+    notes: Object.keys(doc.notes).length,
+    files: nFiles,
+    tooBig: Object.keys(state.tooBig).length,
+  });
+  return "done";
+}
+
+// One sync at a time; force skips the "synced less than 20 seconds ago" check.
+function cloudSync(force = false) {
+  if (cloudRunning) return cloudRunning;
+  if (!force && Date.now() - cloudLast < 20000) return Promise.resolve();
+  const run = async () => {
+    for (let i = 0; i < 3; i++) if ((await cloudSyncOnce()) !== "again") break;
+  };
+  const locked = () => (typeof navigator !== "undefined" && navigator.locks ? navigator.locks.request("alma-plus-cloud", run) : run());
+  cloudRunning = locked()
+    .catch((e) => cloudSetStatus({ ok: false, error: e instanceof CloudError ? e.message : String(e?.message || e) }))
+    .finally(() => {
+      cloudRunning = null;
+      cloudLast = Date.now();
+    });
+  return cloudRunning;
+}
+
+let cloudTimer = null;
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local" || cloudWriting) return;
+  if (changes[CLOUD_TOKEN_KEY]) {
+    chrome.storage.local.remove([CLOUD_STATE_KEY, CLOUD_STATUS_KEY]).then(() => cloudSync(true));
+    return;
+  }
+  if (!changes[CLOUD_TASKS] && !changes[CLOUD_NOTES] && !changes[CLOUD_FILES]) return;
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(() => cloudSync(true), 2000);
+});
+
+async function cloudStart() {
+  const alarms = await chrome.alarms.getAll();
+  if (!alarms.some((a) => a.name === CLOUD_ALARM)) chrome.alarms.create(CLOUD_ALARM, { delayInMinutes: 3, periodInMinutes: 3 });
+  cloudSync();
+}
+chrome.runtime.onInstalled.addListener(cloudStart);
+chrome.runtime.onStartup.addListener(cloudStart);
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === CLOUD_ALARM) cloudSync();
+});
+// Safari: coming back to the Alma tab checks for changes from your other devices.
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") cloudSync();
+  });
+}
+
+chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
+  if (msg?.type === "cloud-sync-now" || msg?.type === "cloud-sync-soon") {
+    cloudSync(msg.type === "cloud-sync-now").then(() => reply({ done: true }));
+    return true;
+  }
+});

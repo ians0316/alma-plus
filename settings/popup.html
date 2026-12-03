@@ -90,6 +90,19 @@
     </section>
 
     <section>
+      <h2>Sync with iPad</h2>
+      <p class="cloud-help">Your tasks, notes and attached files, the same in Chrome and on your iPad. <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Alma%2B%20sync" target="_blank" rel="noopener">Make a GitHub token</a> with only <strong>gist</strong> ticked and Expiration set to <strong>No expiration</strong>, then paste it here on each device.</p>
+      <div class="cloud-token">
+        <input type="password" id="cloud-token" placeholder="Paste your GitHub token" autocomplete="off" spellcheck="false">
+        <button type="button" id="cloud-save">Save</button>
+      </div>
+      <div class="sync-status">
+        <span id="cloud-status">&nbsp;</span>
+        <button type="button" id="cloud-now">Sync now</button>
+      </div>
+    </section>
+
+    <section>
       <h2>Notion &amp; Google Calendar</h2>
       <label class="setting">
         <span class="text"><strong>Send my tasks</strong><small>Your tasks also show up in Notion and Google Calendar, through Alma Sync</small></span>

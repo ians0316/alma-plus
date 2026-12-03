@@ -71,7 +71,7 @@ Alma+ icon (top bar) # settings menu, since Safari has no extension toolbar here
 
 - **Everything on the Alma pages works:** your tasks, Today dashboard, Calendar dots, class tabs, Gradebook, Grade Calculator, GPA, files and notes.
 - **Reminders and grade alerts** pop up inside Alma (top right) when you open it, instead of as iPad notifications. For alerts when Alma isn't open, use [Alma Sync](https://github.com/ians0316/alma-sync)'s Google Calendar.
-- **Your tasks start empty on the iPad.** To bring them over: **Back up tasks** on the Mac, AirDrop the file, then **Restore tasks** on the iPad.
+- **Sync with iPad** keeps your tasks, notes and attached files the same in Chrome and on the iPad. See [Sync with iPad](#sync-with-ipad).
 - Sending tasks to Notion and Google Calendar needs Alma Sync on a Mac.
 
 > [!NOTE]
@@ -209,10 +209,24 @@ Click the Alma+ icon in Chrome's toolbar to turn each part on or off:
 | My notes | Notes in assignment popups |
 | In popups | Upload File, Add from Drive and Add Link |
 | Paperclip counts | 📎 on rows with attached files |
+| Sync with iPad | Your GitHub token, so tasks, notes and files sync between devices, with a **Sync now** button |
 
 The menu also shows how many tasks and files are saved and when tasks last synced.
 
 <img src="layout/screenshots/settings.png" width="260" alt="Alma+ settings menu">
+
+## Sync with iPad
+
+Your tasks, notes and attached files can be the same in Chrome on your computer and in Safari on
+your iPad. They're kept in one secret gist on your GitHub account.
+
+1. [Make a GitHub token](https://github.com/settings/tokens/new?scopes=gist&description=Alma%2B%20sync): tick only **gist**, set Expiration to **No expiration**, then **Generate token** and copy it.
+2. In the Alma+ settings on your computer, paste it under **Sync with iPad** and tap **Save**.
+3. Do the same on the iPad (the Alma+ icon in Alma's top bar).
+
+It syncs a couple of seconds after each change, when you open Alma, and every few minutes. An item
+changed on one device and not the other keeps the change; deleted on one is deleted on both; changed
+on both keeps the newer one. A file too big for GitHub stays on the device it was added on.
 
 ## Notion & Google Calendar
 
@@ -228,11 +242,11 @@ The settings menu shows when tasks last synced, with a **Sync now** button.
 
 ## Privacy
 
-- Tasks, attached files and notes are stored **in this browser only** (Chrome `storage`). They stay on that computer unless you back them up.
+- Tasks, attached files and notes are stored **in this browser** (Chrome `storage`). If you turn on **Sync with iPad**, a copy is also kept in a secret gist on your own GitHub account. The GitHub token stays on each device and is never synced.
 - Files can be up to 25 MB each.
 - Alma+ never asks for your Alma password; it reads Alma's pages with the sign-in you already have.
 - The night-before reminder and new grade alerts read your To Do and class pages in the background with that same sign-in. The notification is made by Chrome on your computer.
-- Besides Alma itself, the only place your data goes is Alma Sync on your own computer (your task list, if you set it up). The Google Calendar button just opens a pre-filled Google page; nothing is saved until you press Save.
+- Besides Alma itself, the only places your data goes are Alma Sync on your own computer (your task list, if you set it up) and your GitHub gist (if you set up Sync with iPad). The Google Calendar button just opens a pre-filled Google page; nothing is saved until you press Save.
 
 ## Files
 
@@ -290,7 +304,7 @@ settings/
 <details>
 <summary><b>Bugs fixed</b> (newest first)</summary>
 
-Latest GitHub release: [**v2.17.8**](https://github.com/ians0316/alma-plus/releases/tag/v2.17.8). Latest extension version: **2.17.8**.
+Latest GitHub release: [**v2.18.0**](https://github.com/ians0316/alma-plus/releases/tag/v2.18.0). Latest extension version: **2.18.0**.
 
 - **Collapsed left menu:** when it opened on hover or tap, the top bar covered the Home row.
 - **Grade alerts:** grades in classes with a Submit (cloud) button came up with no assignment name.
@@ -312,7 +326,7 @@ Latest GitHub release: [**v2.17.8**](https://github.com/ians0316/alma-plus/relea
 ## Status
 
 > [!IMPORTANT]
-> **Status:** version 2.17.8, used day to day at Seoul Academy.
+> **Status:** version 2.18.0, used day to day at Seoul Academy.
 >
 > - **Works today:** custom tasks, attached files, notes, Today dashboard, night-before reminder, new grade alerts, Calendar page, Google
 >   Calendar buttons and .ics export, class tabs, Gradebook and Grade Calculator, GPA, extra tabs, settings menu, task sync through Alma Sync on macOS, and Safari on iPad through Userscripts.

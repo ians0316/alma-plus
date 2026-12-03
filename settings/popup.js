@@ -70,7 +70,62 @@ async function showSyncStatus() {
   }
 }
 
+// ---- Sync with iPad (GitHub) ----
+async function showCloudStatus() {
+  const data = await chrome.storage.local.get(["almaPlusCloudToken", "almaPlusCloudStatus"]);
+  const el = document.getElementById("cloud-status");
+  const input = document.getElementById("cloud-token");
+  const save = document.getElementById("cloud-save");
+  const now = document.getElementById("cloud-now");
+  const hasToken = !!data.almaPlusCloudToken;
+  input.placeholder = hasToken ? "Token saved ✓" : "Paste your GitHub token";
+  save.textContent = hasToken && !input.value ? "Remove" : "Save";
+  now.hidden = !hasToken;
+  const status = data.almaPlusCloudStatus;
+  el.className = "";
+  if (!hasToken) {
+    el.textContent = "Not set up on this device";
+  } else if (!status) {
+    el.textContent = "Syncing…";
+  } else if (status.ok) {
+    const n = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+    el.textContent = `Synced ${timeAgo(status.time)} · ${n(status.tasks, "task")}, ${n(status.notes, "note")}, ${n(status.files, "file")}` +
+      (status.tooBig ? ` (${n(status.tooBig, "file")} too big, kept here only)` : "");
+    el.className = "ok";
+  } else {
+    el.textContent = `Couldn't sync: ${status.error}`;
+    el.className = "bad";
+  }
+}
+
+function setUpCloud() {
+  const input = document.getElementById("cloud-token");
+  const save = document.getElementById("cloud-save");
+  input.addEventListener("input", showCloudStatus);
+  save.addEventListener("click", async () => {
+    const token = input.value.trim();
+    input.value = "";
+    if (token) await chrome.storage.local.set({ almaPlusCloudToken: token });
+    else await chrome.storage.local.remove(["almaPlusCloudToken", "almaPlusCloudState", "almaPlusCloudStatus"]);
+    showCloudStatus();
+  });
+  const now = document.getElementById("cloud-now");
+  now.addEventListener("click", async () => {
+    now.disabled = true;
+    now.textContent = "Syncing…";
+    await chrome.runtime.sendMessage({ type: "cloud-sync-now" });
+    now.disabled = false;
+    now.textContent = "Sync now";
+    showCloudStatus();
+  });
+  chrome.storage.onChanged.addListener((changes) => {
+    if (changes.almaPlusCloudStatus || changes.almaPlusCloudToken) showCloudStatus();
+  });
+  showCloudStatus();
+}
+
 async function start() {
+  setUpCloud();
   document.getElementById("version").textContent = `Version ${chrome.runtime.getManifest().version}`;
   const settings = await loadSettings();
   for (const input of document.querySelectorAll("input[data-setting]")) {
