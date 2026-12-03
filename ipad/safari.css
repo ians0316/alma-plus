@@ -57,10 +57,19 @@
   justify-content: flex-end;
   align-items: flex-start;
   padding: 70px 16px 16px;
+  overscroll-behavior: contain;
+}
+/* While the panel is open the page behind it doesn't scroll; the panel does.
+   dvh = the part of the screen you can see (vh on iPad includes Safari's bars). */
+html.alma-plus-panel-open,
+html.alma-plus-panel-open body {
+  overflow: hidden !important;
 }
 .alma-plus-settings-host {
   max-height: calc(100vh - 90px);
-  overflow: auto;
+  max-height: calc(100dvh - 90px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border-radius: 12px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
   -webkit-overflow-scrolling: touch;

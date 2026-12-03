@@ -19,13 +19,17 @@ function __apSettingsPanel() {
   close.setAttribute("aria-label", "Close");
   close.textContent = "×";
   root.querySelector("header")?.appendChild(close);
-  const shut = () => overlay.remove();
+  const shut = () => {
+    overlay.remove();
+    document.documentElement.classList.remove("alma-plus-panel-open");
+  };
   close.addEventListener("click", shut);
   overlay.addEventListener("click", (e) => { if (e.target === overlay) shut(); });
   document.addEventListener("keydown", function esc(e) {
     if (e.key === "Escape") { shut(); document.removeEventListener("keydown", esc); }
   });
   document.body.appendChild(overlay);
+  document.documentElement.classList.add("alma-plus-panel-open");
   __AP_POPUP_JS(root);
 }
 
