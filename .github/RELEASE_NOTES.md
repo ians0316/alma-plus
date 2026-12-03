@@ -1,14 +1,14 @@
 ## Highlights
-- **📱 iPad: the Alma+ settings panel scrolls now, not the page behind it.** Before, scrolling inside the panel moved the Alma page underneath, so you couldn't reach the settings at the bottom, like **Sync with iPad**.
+- **📱 Your tasks in Past Assignments line up with Alma's rows on the iPad again.** Before, a "My task" row stuck out past the right edge of the table, wider than Alma's own rows.
 
 ## Changes
-- While the settings panel is open, the Alma page behind it is locked and doesn't scroll. Closing the panel (× or tapping outside it) unlocks it.
-- The panel's height now fits the part of the screen you can actually see. Safari's address and tab bars no longer hide the bottom of the panel.
-- Scrolling to the end of the panel stops there instead of carrying on into the page.
-- iPad (Safari) only: nothing changes in the Chrome extension.
+- On narrow screens (like an iPad, or a narrow Chrome window), Alma hides the Weight, Points, Feedback and Updated columns of the Past Assignments table. Your task rows now hide those same columns, so they're exactly as wide as Alma's rows.
+- Each empty cell in a task row now gets the same column name as Alma's cell above it, so Alma's own styles for that column apply.
+- Nothing else about task rows changed: the Done / Edit / Remove buttons, the green check for done tasks, and the Updated date look the same.
+- Works in both Chrome and on iPad (Safari).
 
 ## How to update
 1. **iPad (Safari):** the update button in Userscripts doesn't work. Open [the Alma+ Safari script](https://raw.githubusercontent.com/ians0316/alma-plus/main/ipad/alma-plus.user.js) in Safari, tap **aA** (or the puzzle-piece icon) → **Userscripts** → **Install** (or **Update**), then reload Alma.
-2. **Chrome:** nothing new to do, but you can copy the zip's files over your Alma+ folder and click reload ↻ on Alma+ in `chrome://extensions` to stay on the same version.
+2. **Chrome:** copy the zip's files over your Alma+ folder (or pull the latest), then click reload ↻ on Alma+ in `chrome://extensions` and reload Alma.
 
 > ⚠️ Don't remove the Chrome extension to update — removing it deletes your saved tasks.

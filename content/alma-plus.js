@@ -494,7 +494,12 @@ function buildCustomRow(task, columnCount, nameIndex = -1, templateRow = null, s
   if (templateRow?.cells[0]?.classList.contains("due")) dueCell.classList.add("due");
   if (templateRow?.cells[nameAt]?.classList.contains("name")) nameCell.classList.add("name");
   for (let i = 0; i < columnCount; i++) {
-    row.appendChild(i === 0 ? dueCell : i === nameAt ? nameCell : document.createElement("td"));
+    const cell = i === 0 ? dueCell : i === nameAt ? nameCell : document.createElement("td");
+    // The column's own class (weight, points, feedback, ...): on narrow screens like
+    // an iPad, Alma hides some columns by class, and the task's cells must hide too.
+    const column = templateRow?.cells[i]?.classList[0];
+    if (column && i !== 0 && i !== nameAt) cell.classList.add(column);
+    row.appendChild(cell);
   }
   // The Past table has an Updated column: the day the task last changed.
   // Tasks saved before dates were tracked use their own (last) date instead.
