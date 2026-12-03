@@ -333,7 +333,7 @@ function buildAttachedSection(bucket, ownerId, ownerName = "") {
           openMaterial(item);
         });
       }
-      a.append(mIcon("fa-paperclip"), ` ${item.title}`);
+      a.append(mIcon(item.kind === "link" ? "fa-link" : "fa-paperclip"), ` ${item.title}`);
       const tools = mEl("span", "alma-plus-attached-tools");
       const edit = mEl("button");
       edit.type = "button";
