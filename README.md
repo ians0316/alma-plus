@@ -213,8 +213,6 @@ Click the Alma+ icon in Chrome's toolbar to turn each part on or off:
 
 The menu also shows how many tasks and files are saved and when tasks last synced.
 
-<img src="layout/screenshots/settings.png" width="260" alt="Alma+ settings menu">
-
 ## Sync with iPad
 
 Your tasks, notes and attached files can be the same in Chrome on your computer and in Safari on
