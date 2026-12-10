@@ -1115,13 +1115,23 @@ function openDetails(task) {
 
   const details = [header, dl];
   if (task.notes) details.push(buildDescription(task.notes));
-  // Same "Attached files" section as Alma assignments get (materials.js).
-  if (settings.attachments && typeof buildAttachedSection === "function") details.push(buildAttachedSection("__tasks__", task.id, task.name));
+  // The task's files show as "Resources:" under Due, like a teacher's Resources
+  // (materials.js). You add or remove them in Edit Task.
+  const resources = settings.attachments && typeof attachmentsFor === "function"
+    ? attachmentsFor("__tasks__", task.id).then((items) => {
+      if (!items.length) return;
+      dl.appendChild(el("dt", "", "Resources:"));
+      dl.appendChild(document.createTextNode(" "));
+      const dd = el("dd", "alma-plus-resources");
+      dd.appendChild(buildResourceChips(items));
+      dl.appendChild(dd);
+    }).catch(() => {})
+    : null;
   bd.appendChild(loading);
   // Like Alma's popup: "P4 Algebra 1 • Simon Pei", the class name linking to the class.
   const minimumWait = new Promise((resolve) => setTimeout(resolve, 500));
   const classesOrGiveUp = Promise.race([getClasses(), new Promise((resolve) => setTimeout(() => resolve([]), 3000))]);
-  Promise.all([classesOrGiveUp, minimumWait]).then(([classes]) => {
+  Promise.all([classesOrGiveUp, minimumWait, resources]).then(([classes]) => {
     if (!panel.isConnected) return;
     const h3 = el("h3");
     const match = findClass(classes, task.category);

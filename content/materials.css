@@ -3,12 +3,14 @@
    (same markup and look as Alma's .resources li, which Alma only styles inside
    its own popup, so the rules are repeated here for the task popup too). */
 
-.alma-plus-attached .resources {
+.alma-plus-attached .resources,
+.alma-plus-resource-chips {
   list-style: none;
   margin: 0;
   padding: 0;
 }
-.alma-plus-attached .resources li {
+.alma-plus-attached .resources li,
+.alma-plus-resource-chips li {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -20,7 +22,8 @@
   background: var(--blue, #3fc1c8);
   color: var(--text-inverse, #fff);
 }
-.alma-plus-attached .resources li a {
+.alma-plus-attached .resources li a,
+.alma-plus-resource-chips li a {
   min-width: 0;
   overflow-wrap: anywhere;
   color: inherit;

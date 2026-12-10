@@ -1,13 +1,12 @@
 ## Highlights
-- **📎 Add resources while you make a task.** The Add Task and Edit Task windows now have a **Resources** field right under Description, like the one teachers fill in when they make an assignment. It has the same three buttons: **Upload File**, **Add from Drive** and **Add Link**.
+- **📎 Your task's resources now show like a teacher's.** In a task's details popup, its files and links are listed as **Resources:** right under the due date, the same way Alma shows a teacher's Resources on an assignment.
 
 ## Changes
-- Resources show as the same blue chips as a teacher's Resources. Each chip has a pencil to rename it (or change the link) and a trash can to remove it.
-- You can add files and links before you click **Add**. If you click **Cancel** or close the window, files added to the new task are thrown away, so nothing is left behind.
-- In **Edit Task**, the resources you already attached are listed, and you can add or remove more there. Changes are kept even if you click Cancel, the same as in the task's details popup.
-- Resources are the same files as the task's **Attached files**: they appear in the details popup, give the task its paperclip count, and sync to your iPad with Sync with iPad.
-- The "Files Saved" box doesn't pop up inside the Add/Edit Task window, so it doesn't get in the way while you fill in the form.
-- Turning off "Attached files" in the Alma+ menu hides the Resources field too.
+- The **Attached files** section (with Upload File / Add from Drive / Add Link) no longer appears at the bottom of a task's details popup. It stays on teacher assignments, where it's for your own files.
+- To add, rename or remove a task's resources, click **Edit** on the task. The **Resources** field there has Upload File, Add from Drive and Add Link (added in 2.19.0).
+- Clicking a resource opens it: links open in a new tab, files and photos open the same way as before.
+- Tasks with no resources don't show a Resources line.
+- Nothing changed for teacher assignments: Resources, My notes and Attached files are where they were.
 - Works in both Chrome and on iPad (Safari).
 
 ## How to update

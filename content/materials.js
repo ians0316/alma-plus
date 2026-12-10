@@ -502,6 +502,30 @@ function buildAttachedSection(bucket, ownerId, ownerName = "", heading = "") {
   return section;
 }
 
+// "Resources:" chips for a task's details popup, like the teacher's Resources in
+// Alma's popup. Only for looking and opening; you change them in Edit Task.
+function buildResourceChips(items) {
+  const chips = mEl("ul", "resources alma-plus-resource-chips");
+  for (const item of items) {
+    const line = mEl("li", "attachments");
+    const a = mEl("a");
+    a.href = item.kind === "link" ? item.url : "#";
+    if (item.kind === "link") {
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+    } else {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        openMaterial(item);
+      });
+    }
+    a.append(mIcon(item.kind === "link" ? "fa-link" : "fa-paperclip"), ` ${item.title}`);
+    line.appendChild(a);
+    chips.appendChild(line);
+  }
+  return chips;
+}
+
 // ---- Alma's Assignment Details popup ----
 
 let lastClickedAssignmentId = null;
