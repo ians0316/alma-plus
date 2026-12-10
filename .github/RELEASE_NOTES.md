@@ -1,11 +1,13 @@
 ## Highlights
-- **✏️ The Edit button in a task's popup moved to the top.** It now sits on the right side of the gray title area, next to the task's name, instead of alone at the very bottom of the popup.
+- **🔔 The dashboard now shows assignments your teachers changed, not just new ones.** The section at the bottom of Overview is now called **New & Changed Assignments**. Besides new assignments, it lists any assignment a teacher changed, including when they upload a file or edit the description.
 
 ## Changes
-- Before, Edit was at the bottom under its own divider line, which looked out of place. Now it's beside the task name, where it's easy to find.
-- Long task names leave room for the button, so they never run under it.
-- It works the same: clicking it closes the popup and opens the Edit Task window.
-- My notes, Resources and the rest of the popup didn't change.
+- Before, an assignment only showed up as changed if its due date or name changed. Now it also shows up when the assignment's "Updated" time on the class page gets newer, which happens when the teacher uploads a file, edits the description or changes anything else.
+- Those show as **Changed** (orange) with "details or files changed". Due date and name changes still show the old and new date or name, like "due Fri, Dec 11 → Sat, Dec 12".
+- A new grade alone doesn't count as a change, since grades already show in **Recently Updated Grades**.
+- The time on each row is when the teacher made the change.
+- Right after you update, Alma+ first notes each assignment's current Updated time, so nothing old suddenly shows up as changed. Changes count from then on.
+- The tag says **Changed** instead of **Updated**, and the section heading is now New & Changed Assignments.
 - Works in both Chrome and on iPad (Safari).
 
 ## How to update

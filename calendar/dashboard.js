@@ -1,6 +1,6 @@
 // Today dashboard for Alma+ on Alma's Overview page (/home): "Due Today",
 // "Due Tomorrow", and "Recently Updated Grades" side by side under the Schedule, then
-// "New & Updated Assignments" below them, as compact lists styled like the rows of
+// "New & Changed Assignments" below them, as compact lists styled like the rows of
 // Alma's To Do tables. Uses helpers from
 // alma-plus.js (loadTasks, loadSettings, getClasses, findClass, openDetails).
 
@@ -100,7 +100,7 @@ async function scanClasses() {
       const letter = isGraded ? gradeText.match(/^[A-F][+-]?/)?.[0] || "" : "";
       const percent = isGraded ? gradeText.match(/\(([\d.]+%)\)/)?.[1] || "" : "";
       assignments.push({ id, name: link.textContent.trim(), href, className: c.name, classHref: c.url, due,
-        letter, percent, graded: isGraded ? updated : 0 });
+        letter, percent, graded: isGraded ? updated : 0, updated: updated || 0, gradeText });
 
       if (!isGraded || updated < cutoff) continue;
       items.push({ name: link.textContent.trim(), href, className: c.name, classHref: c.url, letter, percent, updated });
@@ -123,7 +123,9 @@ function shortDay(secs) {
 }
 
 // Compares this read with the last one: assignments not seen before are new, and a
-// changed due date or name counts as updated. The very first time (nothing saved
+// changed due date or name counts as changed, and so does a newer "Updated" time on
+// the class page (the teacher changed the description, uploaded a file, ...)
+// unless that came from a new grade, which "Recently Updated Grades" shows. The very first time (nothing saved
 // yet), only assignments Alma made in the last few days count as new.
 async function assignmentChanges(scan) {
   const store = await chrome.storage.local.get([SEEN_KEY, CHANGES_KEY]);
@@ -139,16 +141,21 @@ async function assignmentChanges(scan) {
     if (!before) {
       const made = createdAt(a.id);
       if (firstTime ? made >= since : true) changes.push({ ...base, kind: "new", at: firstTime ? made : now });
-      seen[a.id] = { name: a.name, due: a.due, seen: now };
+      seen[a.id] = { name: a.name, due: a.due, seen: now, updated: a.updated, grade: a.gradeText };
       continue;
     }
     const what = [];
     if (before.due !== a.due) what.push(`due ${shortDay(before.due)} → ${shortDay(a.due)}`);
     if (before.name !== a.name) what.push(`renamed from "${before.name}"`);
+    const gradeChanged = before.grade !== undefined && before.grade !== a.gradeText;
+    const touched = before.updated !== undefined && a.updated > before.updated && !gradeChanged;
+    if (touched && !what.length) what.push("details or files changed");
     if (what.length) {
       changes = changes.filter((c) => !(c.id === a.id && c.kind === "updated"));
-      changes.push({ ...base, kind: "updated", what: what.join(", "), at: now });
-      seen[a.id] = { ...before, name: a.name, due: a.due };
+      changes.push({ ...base, kind: "updated", what: what.join(", "), at: touched && a.updated ? a.updated * 1000 : now });
+    }
+    if (what.length || before.updated !== a.updated || before.grade !== a.gradeText) {
+      seen[a.id] = { ...before, name: a.name, due: a.due, updated: a.updated, grade: a.gradeText };
     }
   }
   // Keep names and dates current on saved entries.
@@ -247,7 +254,7 @@ function changeRows(changes) {
     const detail = `${what} · updated ${whenTimeText(updated)}`;
     const grade = c.graded && c.letter ? { letter: c.letter, percent: c.percent } : null;
     const li = row({ classLine: `${c.className} · ${detail}`, title: c.name, href: c.href, grade });
-    li.appendChild(dEl("div", `alma-plus-dash-tag alma-plus-dash-tag-${c.kind}`, c.kind === "new" ? "New" : "Updated"));
+    li.appendChild(dEl("div", `alma-plus-dash-tag alma-plus-dash-tag-${c.kind}`, c.kind === "new" ? "New" : "Changed"));
     return li;
   });
 }
@@ -287,7 +294,7 @@ async function renderDashboard() {
     dash.id = "alma-plus-dashboard";
     const nextDate = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
     const gradesSlot = column("alma-plus-dash-grades", "Recently Updated Grades", [], "Loading…");
-    const changesHeading = "New & Updated Assignments";
+    const changesHeading = "New & Changed Assignments";
     const changesSlot = column("alma-plus-dash-changes", changesHeading, [], "Loading…", "pure-u-1");
     dash.append(
       column("alma-plus-dash-today", dayHeading(date), dueRows(day, alma, tasksOnDay(allTasks, day)), "Nothing due."),
@@ -306,7 +313,7 @@ async function renderDashboard() {
       .catch(() => gradesSlot.replaceWith(column("alma-plus-dash-grades", "Recently Updated Grades", [], "Couldn't load grades.")));
     scan
       .then(assignmentChanges)
-      .then((changes) => changesSlot.replaceWith(column("alma-plus-dash-changes", changesHeading, changeRows(changes), `No new or updated assignments in the last ${CHANGE_DAYS} days.`, "pure-u-1")))
+      .then((changes) => changesSlot.replaceWith(column("alma-plus-dash-changes", changesHeading, changeRows(changes), `No new or changed assignments in the last ${CHANGE_DAYS} days.`, "pure-u-1")))
       .catch(() => changesSlot.replaceWith(column("alma-plus-dash-changes", changesHeading, [], "Couldn't load assignments.", "pure-u-1")));
   } finally {
     dashRendering = false;
