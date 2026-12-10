@@ -69,8 +69,9 @@ async function deleteTask(id) {
     const tasks = await loadTasks();
     await saveTasks(tasks.filter((t) => t.id !== id));
   });
-  // Its attached files go too (materials.js).
+  // Its attached files and note go too (materials.js).
   if (typeof removeOwnerAttachments === "function") await removeOwnerAttachments("__tasks__", id);
+  if (typeof loadNotes === "function" && (await loadNotes())[id]) await saveNote(id, "");
 }
 
 function setTaskCompleted(id, completed) {
@@ -482,7 +483,6 @@ function buildCustomRow(task, columnCount, nameIndex = -1, templateRow = null, s
       await setTaskCompleted(task.id, !completed);
       renderCustomRows();
     }),
-    actionLink("Edit", `Edit ${task.name}`, () => openModal(task)),
     actionLink("Remove", `Remove ${task.name}`, async () => {
       await deleteTask(task.id);
       renderCustomRows();
@@ -1177,6 +1177,23 @@ function openDetails(task) {
       dl.appendChild(dd);
     }).catch(() => {})
     : null;
+  // "My notes" with Add Note, like Alma assignments get (materials.js), then an
+  // Edit button in the same style that opens the Edit Task window.
+  if (settings.notes && typeof buildNotesSection === "function") details.push(buildNotesSection(task.id));
+  const editSection = el("div", "pure-form submitted-files alma-plus-task-edit");
+  const editAdd = el("div", "add");
+  const editBtn = el("button", "pure-button");
+  editBtn.type = "button";
+  const pencil = el("i", "fa fa-pencil-alt");
+  pencil.setAttribute("aria-hidden", "true");
+  editBtn.append(pencil, " Edit");
+  editBtn.addEventListener("click", () => {
+    closeDetails();
+    openModal(task);
+  });
+  editAdd.appendChild(editBtn);
+  editSection.appendChild(editAdd);
+  details.push(editSection);
   bd.appendChild(loading);
   // Like Alma's popup: "P4 Algebra 1 • Simon Pei", the class name linking to the class.
   const minimumWait = new Promise((resolve) => setTimeout(resolve, 500));

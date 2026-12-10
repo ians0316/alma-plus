@@ -1,13 +1,14 @@
 ## Highlights
-- **🏷️ Pick a category for your task, from that class's own categories.** The Add Task and Edit Task windows have a new **Category** dropdown right under Class. Its choices are the categories your teacher set up for that class in Alma, like Homework, Unit Tests and Projects, or Participation and Behavior.
+- **📝 Your task's popup now has "My notes" and a big Edit button.** Open a task and you get the same **My notes** section with an **Add Note** button that Alma assignments have, plus an **Edit** button in the same style that opens the Edit Task window.
 
 ## Changes
-- The choices change with the class you pick. Each class lists its own categories, read from that class's page in Alma (its category totals, plus any category its assignments use).
-- **None** is always a choice, and it's the default, so a category is optional.
-- A task's category shows under its name in the details popup, the same place Alma shows an assignment's category (for example "Unit Tests · My task").
-- When you edit a task, its category is already picked. If you switch to a class that doesn't have that category, the dropdown goes back to None.
-- Tasks without a class, or with a class Alma+ doesn't recognize, only have None.
-- Categories are saved with the task, so they're kept in backups and sync to your iPad with Sync with iPad.
+- **My notes** works exactly like on Alma assignments: Add Note, then a pencil to change it and a trash can to delete it. A task with a note gets the small note icon on its row, and clicking the icon opens the task.
+- The **Edit** button closes the popup and opens Edit Task, where you can change the name, class, category, description, resources, priority and dates.
+- The small **Edit** link on the side of task rows is gone, since Edit now lives in the popup. **Done** and **Remove** are still there.
+- There's no Upload File / Add from Drive / Add Link in the task popup. A task's files show as **Resources** under Due, and you add them in Edit Task.
+- Removing a task also deletes its note.
+- Notes sync to your iPad with Sync with iPad, like assignment notes.
+- Turning off "My notes" in the Alma+ menu hides it in task popups too.
 - Works in both Chrome and on iPad (Safari).
 
 ## How to update

@@ -795,9 +795,11 @@ async function refreshAttachmentClips() {
       const line = row.querySelector("small.alma-plus-class");
       if (!id || !line) continue;
       const count = showClips ? taskItems.filter((i) => i.assignmentId === id).length : 0;
-      setClip(line, count, () => {
+      const open = () => {
         if (typeof openDetails === "function" && row._almaPlusTask) openDetails(row._almaPlusTask);
-      });
+      };
+      if (showNotes) setNoteIcon(line, Boolean(notes[id]), open);
+      setClip(line, count, open);
     }
   } finally {
     refreshing = false;
