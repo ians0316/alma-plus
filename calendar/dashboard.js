@@ -149,10 +149,11 @@ async function assignmentChanges(scan) {
     if (before.name !== a.name) what.push(`renamed from "${before.name}"`);
     const gradeChanged = before.grade !== undefined && before.grade !== a.gradeText;
     const touched = before.updated !== undefined && a.updated > before.updated && !gradeChanged;
-    if (touched && !what.length) what.push("details or files changed");
-    if (what.length) {
-      changes = changes.filter((c) => !(c.id === a.id && c.kind === "updated"));
-      changes.push({ ...base, kind: "updated", what: what.join(", "), at: touched && a.updated ? a.updated * 1000 : now });
+    // Only the Updated time moved: the teacher uploaded something (or edited it).
+    if (what.length || touched) {
+      changes = changes.filter((c) => !(c.id === a.id && (c.kind === "updated" || c.kind === "uploaded")));
+      changes.push({ ...base, kind: what.length ? "updated" : "uploaded", what: what.join(", "),
+        at: touched && a.updated ? a.updated * 1000 : now });
     }
     if (what.length || before.updated !== a.updated || before.grade !== a.gradeText) {
       seen[a.id] = { ...before, name: a.name, due: a.due, updated: a.updated, grade: a.gradeText };
@@ -250,11 +251,11 @@ function changeRows(changes) {
   return changes.slice(0, 8).map((c) => {
     // Updated time: when it was posted or changed, or when it was graded if that's later.
     const updated = Math.max(c.at, (c.graded || 0) * 1000);
-    const what = c.kind === "new" ? `due ${shortDay(c.due)}` : c.what;
-    const detail = `${what} · updated ${whenTimeText(updated)}`;
+    const what = c.kind === "updated" ? c.what : `due ${shortDay(c.due)}`;
+    const detail = `${what} · ${c.kind === "uploaded" ? "uploaded" : "updated"} ${whenTimeText(updated)}`;
     const grade = c.graded && c.letter ? { letter: c.letter, percent: c.percent } : null;
     const li = row({ classLine: `${c.className} · ${detail}`, title: c.name, href: c.href, grade });
-    li.appendChild(dEl("div", `alma-plus-dash-tag alma-plus-dash-tag-${c.kind}`, c.kind === "new" ? "New" : "Changed"));
+    li.appendChild(dEl("div", `alma-plus-dash-tag alma-plus-dash-tag-${c.kind}`, { new: "New", uploaded: "Uploaded" }[c.kind] || "Changed"));
     return li;
   });
 }

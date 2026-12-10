@@ -1,13 +1,12 @@
 ## Highlights
-- **🔔 The dashboard now shows assignments your teachers changed, not just new ones.** The section at the bottom of Overview is now called **New & Changed Assignments**. Besides new assignments, it lists any assignment a teacher changed, including when they upload a file or edit the description.
+- **📤 Assignments a teacher uploaded to now say "Uploaded".** In **New & Changed Assignments** on the dashboard, an assignment whose teacher uploaded a file (or edited it) gets a blue **Uploaded** tag and "uploaded today 3:42 PM", instead of "Changed" and "updated".
 
 ## Changes
-- Before, an assignment only showed up as changed if its due date or name changed. Now it also shows up when the assignment's "Updated" time on the class page gets newer, which happens when the teacher uploads a file, edits the description or changes anything else.
-- Those show as **Changed** (orange) with "details or files changed". Due date and name changes still show the old and new date or name, like "due Fri, Dec 11 → Sat, Dec 12".
-- A new grade alone doesn't count as a change, since grades already show in **Recently Updated Grades**.
-- The time on each row is when the teacher made the change.
-- Right after you update, Alma+ first notes each assignment's current Updated time, so nothing old suddenly shows up as changed. Changes count from then on.
-- The tag says **Changed** instead of **Updated**, and the section heading is now New & Changed Assignments.
+- Three tags now: **New** (green) for new assignments, **Uploaded** (blue) when the teacher uploaded something or edited the assignment, and **Changed** (orange) when the due date or name changed.
+- Uploaded rows show the due date and when it was uploaded, like "due Fri, Dec 11 · uploaded today 3:42 PM".
+- Changed rows still show the old and new due date or name, like "due Fri, Dec 11 → Sat, Dec 12".
+- If an assignment was uploaded to and its due date changed too, it shows as Changed with the new due date.
+- A new grade alone still doesn't show here, since grades are in Recently Updated Grades.
 - Works in both Chrome and on iPad (Safari).
 
 ## How to update

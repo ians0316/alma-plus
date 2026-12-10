@@ -136,8 +136,8 @@ Alma's Overview page gets `Due Today`, `Due Tomorrow` and `Recently Updated Grad
 schedule, in the same card style as Alma's schedule. Click an assignment to open Alma's popup.
 
 Below them, `New & Changed Assignments` lists assignments teachers posted in the last 3 days
-(green `New`) and ones that changed (orange `Changed`): a new due date or name (showing the old
-and new), or the teacher changed the description or uploaded a file. Each one shows when it was last updated (like "updated today 3:42 PM") and its grade, if it has one.
+(green `New`), ones a teacher uploaded something to or edited (blue `Uploaded`), and ones whose
+due date or name changed (orange `Changed`, showing the old and new). Each one shows when it was last updated (like "updated today 3:42 PM") and its grade, if it has one.
 
 <img src="layout/screenshots/dashboard.png" width="520" alt="Due Today and Due Tomorrow on the Overview page">
 
@@ -302,7 +302,7 @@ settings/
 <details>
 <summary><b>Bugs fixed</b> (newest first)</summary>
 
-Latest GitHub release: [**v2.20.3**](https://github.com/ians0316/alma-plus/releases/tag/v2.20.3). Latest extension version: **2.20.3**.
+Latest GitHub release: [**v2.20.4**](https://github.com/ians0316/alma-plus/releases/tag/v2.20.4). Latest extension version: **2.20.4**.
 
 - **Collapsed left menu:** when it opened on hover or tap, the top bar covered the Home row.
 - **Grade alerts:** grades in classes with a Submit (cloud) button came up with no assignment name.
@@ -324,7 +324,7 @@ Latest GitHub release: [**v2.20.3**](https://github.com/ians0316/alma-plus/relea
 ## Status
 
 > [!IMPORTANT]
-> **Status:** version 2.20.3, used day to day at Seoul Academy.
+> **Status:** version 2.20.4, used day to day at Seoul Academy.
 >
 > - **Works today:** custom tasks, attached files, notes, Today dashboard, night-before reminder, new grade alerts, Calendar page, Google
 >   Calendar buttons and .ics export, class tabs, Gradebook and Grade Calculator, GPA, extra tabs, settings menu, task sync through Alma Sync on macOS, and Safari on iPad through Userscripts.
