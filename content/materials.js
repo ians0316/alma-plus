@@ -300,8 +300,10 @@ function closePhotoOnEscape(e) {
 // Heading, then each file as a chip like the teacher's "Resources" (Alma's own
 // ul.resources / li.attachments markup), then Alma-style "Upload File" /
 // "Add from Drive" / "Add Link" buttons.
-function buildAttachedSection(bucket, ownerId, ownerName = "") {
-  const section = mEl("div", "pure-form submitted-files alma-plus-attached");
+// With heading (the Add/Edit Task form), it's a "Resources:" field of that form
+// instead, labeled like the form's other fields.
+function buildAttachedSection(bucket, ownerId, ownerName = "", heading = "") {
+  const section = mEl("div", heading ? "section alma-plus-attached alma-plus-attached-form" : "pure-form submitted-files alma-plus-attached");
   section.dataset.owner = `${bucket}:${ownerId}`;
 
   const fileInput = mEl("input");
@@ -312,7 +314,7 @@ function buildAttachedSection(bucket, ownerId, ownerName = "") {
   async function render(editing = null) {
     await convertSavedShortcuts(bucket);
     const items = await attachmentsFor(bucket, ownerId);
-    section.replaceChildren(mEl("h3", "", "Attached files"), fileInput);
+    section.replaceChildren(heading ? mEl("div", "section-label", heading) : mEl("h3", "", "Attached files"), fileInput);
     const chips = mEl("ul", "resources alma-plus-chips");
     if (items.length) section.appendChild(chips);
 
@@ -428,7 +430,7 @@ function buildAttachedSection(bucket, ownerId, ownerName = "") {
       }
       render();
       refreshAttachmentClips();
-      showAlmaMessage("Files Saved");
+      if (!heading) showAlmaMessage("Files Saved");
     };
     save.addEventListener("click", submit);
     for (const input of [urlInput, nameInput].filter(Boolean)) {
@@ -493,7 +495,7 @@ function buildAttachedSection(bucket, ownerId, ownerName = "") {
     }
     render();
     refreshAttachmentClips();
-    showAlmaMessage("Files Saved");
+    if (!heading) showAlmaMessage("Files Saved");
   });
 
   render();

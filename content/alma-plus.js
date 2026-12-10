@@ -934,6 +934,7 @@ function openModal(existingTask = null, preset = {}) {
     if (e.key === "Escape") closeModal();
   };
   const closeModal = () => {
+    if (!existingTask && !saved && typeof removeOwnerAttachments === "function") removeOwnerAttachments("__tasks__", taskId);
     overlay.remove();
     modal.remove();
     document.removeEventListener("keydown", closeOnEscape);
@@ -959,6 +960,16 @@ function openModal(existingTask = null, preset = {}) {
   modal.querySelector("#alma-plus-input-priority").value = existingTask?.priority || "normal";
   modal.querySelector("#alma-plus-input-date").value = existingTask?.due || preset.due || "";
   modal.querySelector("#alma-plus-input-end").value = existingTask?.end || "";
+
+  // "Resources:" right under the description, like the teacher's assignment form:
+  // Upload File / Add from Drive / Add Link (materials.js). A new task gets its id
+  // now so files can be added before it's saved; Cancel throws those files away.
+  const taskId = existingTask?.id || crypto.randomUUID();
+  let saved = false;
+  if (settings.attachments && typeof buildAttachedSection === "function") {
+    const resources = buildAttachedSection("__tasks__", taskId, existingTask?.name || "", "Resources:");
+    modal.querySelector("#alma-plus-input-notes").closest(".section").after(resources);
+  }
 
   overlay.addEventListener("click", closeModal);
   modal.querySelector("#alma-plus-cancel").addEventListener("click", closeModal);
@@ -991,7 +1002,8 @@ function openModal(existingTask = null, preset = {}) {
       end,
     };
     if (existingTask) await updateTask(task);
-    else await addTask(task);
+    else await addTask({ ...task, id: taskId });
+    saved = true;
     closeModal();
     renderCustomRows();
   });

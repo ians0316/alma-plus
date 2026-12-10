@@ -1,10 +1,13 @@
 ## Highlights
-- **📱 Your tasks in Past Assignments line up with Alma's rows on the iPad again.** Before, a "My task" row stuck out past the right edge of the table, wider than Alma's own rows.
+- **📎 Add resources while you make a task.** The Add Task and Edit Task windows now have a **Resources** field right under Description, like the one teachers fill in when they make an assignment. It has the same three buttons: **Upload File**, **Add from Drive** and **Add Link**.
 
 ## Changes
-- On narrow screens (like an iPad, or a narrow Chrome window), Alma hides the Weight, Points, Feedback and Updated columns of the Past Assignments table. Your task rows now hide those same columns, so they're exactly as wide as Alma's rows.
-- Each empty cell in a task row now gets the same column name as Alma's cell above it, so Alma's own styles for that column apply.
-- Nothing else about task rows changed: the Done / Edit / Remove buttons, the green check for done tasks, and the Updated date look the same.
+- Resources show as the same blue chips as a teacher's Resources. Each chip has a pencil to rename it (or change the link) and a trash can to remove it.
+- You can add files and links before you click **Add**. If you click **Cancel** or close the window, files added to the new task are thrown away, so nothing is left behind.
+- In **Edit Task**, the resources you already attached are listed, and you can add or remove more there. Changes are kept even if you click Cancel, the same as in the task's details popup.
+- Resources are the same files as the task's **Attached files**: they appear in the details popup, give the task its paperclip count, and sync to your iPad with Sync with iPad.
+- The "Files Saved" box doesn't pop up inside the Add/Edit Task window, so it doesn't get in the way while you fill in the form.
+- Turning off "Attached files" in the Alma+ menu hides the Resources field too.
 - Works in both Chrome and on iPad (Safari).
 
 ## How to update

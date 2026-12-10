@@ -51,6 +51,14 @@
   margin-top: 15px;
 }
 
+/* As the "Resources:" field of the Add/Edit Task form */
+.alma-plus-attached-form .add {
+  margin-top: 6px;
+}
+.alma-plus-attached-form .add .pure-button {
+  margin-bottom: 4px;
+}
+
 .alma-plus-link-editor {
   display: flex;
   flex-direction: column;
