@@ -1177,12 +1177,10 @@ function openDetails(task) {
       dl.appendChild(dd);
     }).catch(() => {})
     : null;
-  // "My notes" with Add Note, like Alma assignments get (materials.js), then an
-  // Edit button in the same style that opens the Edit Task window.
+  // "My notes" with Add Note, like Alma assignments get (materials.js).
   if (settings.notes && typeof buildNotesSection === "function") details.push(buildNotesSection(task.id));
-  const editSection = el("div", "pure-form submitted-files alma-plus-task-edit");
-  const editAdd = el("div", "add");
-  const editBtn = el("button", "pure-button");
+  // Edit sits at the right of the gray title area, next to the task name.
+  const editBtn = el("button", "pure-button alma-plus-task-edit");
   editBtn.type = "button";
   const pencil = el("i", "fa fa-pencil-alt");
   pencil.setAttribute("aria-hidden", "true");
@@ -1191,9 +1189,7 @@ function openDetails(task) {
     closeDetails();
     openModal(task);
   });
-  editAdd.appendChild(editBtn);
-  editSection.appendChild(editAdd);
-  details.push(editSection);
+  header.appendChild(editBtn);
   bd.appendChild(loading);
   // Like Alma's popup: "P4 Algebra 1 • Simon Pei", the class name linking to the class.
   const minimumWait = new Promise((resolve) => setTimeout(resolve, 500));

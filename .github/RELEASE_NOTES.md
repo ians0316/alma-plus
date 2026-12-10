@@ -1,14 +1,11 @@
 ## Highlights
-- **📝 Your task's popup now has "My notes" and a big Edit button.** Open a task and you get the same **My notes** section with an **Add Note** button that Alma assignments have, plus an **Edit** button in the same style that opens the Edit Task window.
+- **✏️ The Edit button in a task's popup moved to the top.** It now sits on the right side of the gray title area, next to the task's name, instead of alone at the very bottom of the popup.
 
 ## Changes
-- **My notes** works exactly like on Alma assignments: Add Note, then a pencil to change it and a trash can to delete it. A task with a note gets the small note icon on its row, and clicking the icon opens the task.
-- The **Edit** button closes the popup and opens Edit Task, where you can change the name, class, category, description, resources, priority and dates.
-- The small **Edit** link on the side of task rows is gone, since Edit now lives in the popup. **Done** and **Remove** are still there.
-- There's no Upload File / Add from Drive / Add Link in the task popup. A task's files show as **Resources** under Due, and you add them in Edit Task.
-- Removing a task also deletes its note.
-- Notes sync to your iPad with Sync with iPad, like assignment notes.
-- Turning off "My notes" in the Alma+ menu hides it in task popups too.
+- Before, Edit was at the bottom under its own divider line, which looked out of place. Now it's beside the task name, where it's easy to find.
+- Long task names leave room for the button, so they never run under it.
+- It works the same: clicking it closes the popup and opens the Edit Task window.
+- My notes, Resources and the rest of the popup didn't change.
 - Works in both Chrome and on iPad (Safari).
 
 ## How to update

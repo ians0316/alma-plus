@@ -254,3 +254,17 @@ table.missing-assignments .alma-plus-task-actions:focus-within {
 [data-alma-plus-upcoming]:not(:has(tbody tr)) {
   display: none;
 }
+
+/* Edit button in the task popup: right side of the gray title area */
+.alma-plus-details header {
+  position: relative;
+}
+.alma-plus-details .alma-plus-task-edit {
+  position: absolute;
+  top: 50%;
+  right: 15px;
+  transform: translateY(-50%);
+}
+.alma-plus-details header .assignment {
+  padding-right: 80px;
+}
