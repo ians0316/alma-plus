@@ -129,7 +129,10 @@
   width: 500px;
   max-width: calc(100vw - 32px);
   max-height: 100vh;
+  max-height: 100dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   z-index: 999999;
 }
 
@@ -208,6 +211,17 @@
   width: 500px;
   max-width: calc(100vw - 32px);
   z-index: 999999;
+}
+/* Long descriptions scroll inside the popup, with the dark title bar staying put.
+   dvh is the part of the screen you can see, so on an iPad the bottom isn't
+   hidden behind Safari's toolbar. */
+#alma-plus-details .yui3-panel-content {
+  height: auto;
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .alma-plus-details-notes {
