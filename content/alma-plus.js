@@ -97,6 +97,7 @@ function normalizeTask(task) {
   if (typeof task.name !== "string" || !task.name.trim()) return null;
   if (typeof task.due !== "string" || !isValidDate(task.due)) return null;
   if (task.category !== undefined && typeof task.category !== "string") return null;
+  if (task.type !== undefined && typeof task.type !== "string") return null;
   if (task.notes !== undefined && typeof task.notes !== "string") return null;
   if (task.completed !== undefined && typeof task.completed !== "boolean") return null;
   if (task.priority !== undefined && !["low", "normal", "high"].includes(task.priority)) return null;
@@ -105,6 +106,7 @@ function normalizeTask(task) {
     id: task.id,
     name: task.name.trim(),
     category: task.category?.trim() || "",
+    type: task.type?.trim() || "",
     due: task.due,
     notes: task.notes?.trim() || "",
     completed: task.completed ?? false,
@@ -863,6 +865,28 @@ function getClasses() {
   return classesPromise;
 }
 
+// A class's grade categories ("Homework", "Participation and Behavior"...), read
+// from its class page: the category totals, plus any category an assignment uses.
+const classCategories = {}; // class url -> Promise<string[]>
+async function getClassCategories(className) {
+  const match = findClass(await getClasses(), className);
+  if (!match?.url) return [];
+  if (!classCategories[match.url]) {
+    classCategories[match.url] = fetch(match.url, { credentials: "same-origin" })
+      .then((r) => (r.ok ? r.text() : ""))
+      .then((html) => {
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const names = [
+          ...[...doc.querySelectorAll(".category-totals .category-total .name")].map((n) => n.textContent),
+          ...[...doc.querySelectorAll("td.name small")].map((n) => n.textContent),
+        ].map((t) => t.replace(/\s+/g, " ").trim()).filter(Boolean);
+        return [...new Set(names)];
+      })
+      .catch(() => []);
+  }
+  return classCategories[match.url];
+}
+
 function findClass(classes, name) {
   const key = (name || "").trim().toLowerCase();
   return key ? classes.find((c) => c.name.toLowerCase() === key) : undefined;
@@ -894,6 +918,10 @@ function openModal(existingTask = null, preset = {}) {
               <label class="section-label" for="alma-plus-input-category">Class:</label>
               <input type="text" class="pure-input-1" id="alma-plus-input-category" list="alma-plus-class-list" autocomplete="off" placeholder="e.g. P4 Algebra 1">
               <datalist id="alma-plus-class-list"></datalist>
+            </div>
+            <div class="section">
+              <label class="section-label" for="alma-plus-input-type">Category:</label>
+              <select class="pure-input-1" id="alma-plus-input-type"><option value="">None</option></select>
             </div>
           </section>
           <section class="container pure-form-stacked message-container">
@@ -956,6 +984,25 @@ function openModal(existingTask = null, preset = {}) {
       list.appendChild(option);
     }
   });
+  // Category choices are the chosen class's own categories, and change with the class.
+  const typeSelect = modal.querySelector("#alma-plus-input-type");
+  const classInput = modal.querySelector("#alma-plus-input-category");
+  let wantedType = existingTask?.type || "";
+  const fillTypes = async () => {
+    const className = classInput.value;
+    const names = await getClassCategories(className);
+    if (classInput.value !== className) return; // class changed meanwhile
+    const keep = typeSelect.value || wantedType;
+    typeSelect.replaceChildren(new Option("None", ""));
+    for (const n of [...names, ...(keep && !names.includes(keep) ? [keep] : [])]) typeSelect.appendChild(new Option(n, n));
+    typeSelect.value = [...typeSelect.options].some((o) => o.value === keep) ? keep : "";
+    wantedType = "";
+  };
+  classInput.addEventListener("change", fillTypes);
+  classInput.addEventListener("input", () => { if (findClass(classesNow, classInput.value)) fillTypes(); });
+  let classesNow = [];
+  getClasses().then((c) => { classesNow = c; });
+  fillTypes();
   modal.querySelector("#alma-plus-input-notes").value = existingTask?.notes || "";
   modal.querySelector("#alma-plus-input-priority").value = existingTask?.priority || "normal";
   modal.querySelector("#alma-plus-input-date").value = existingTask?.due || preset.due || "";
@@ -977,6 +1024,7 @@ function openModal(existingTask = null, preset = {}) {
     e.preventDefault();
     const name = modal.querySelector("#alma-plus-input-name").value.trim();
     const category = modal.querySelector("#alma-plus-input-category").value.trim();
+    const type = modal.querySelector("#alma-plus-input-type").value;
     const notes = modal.querySelector("#alma-plus-input-notes").value.trim();
     const priority = modal.querySelector("#alma-plus-input-priority").value;
     const due = modal.querySelector("#alma-plus-input-date").value;
@@ -996,6 +1044,7 @@ function openModal(existingTask = null, preset = {}) {
       ...(existingTask || {}),
       name,
       category,
+      type,
       notes,
       priority,
       due,
@@ -1094,6 +1143,7 @@ function openDetails(task) {
   assignment.appendChild(el("h3", "assignment-name", task.name));
   // "My task" already shows on the class line when there's no class.
   const typeText = [
+    task.type || "",
     task.category ? "My task" : "",
     priority === "normal" ? "" : `${priority[0].toUpperCase()}${priority.slice(1)} priority`,
   ].filter(Boolean).join(" · ");

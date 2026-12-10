@@ -1,12 +1,13 @@
 ## Highlights
-- **📎 Your task's resources now show like a teacher's.** In a task's details popup, its files and links are listed as **Resources:** right under the due date, the same way Alma shows a teacher's Resources on an assignment.
+- **🏷️ Pick a category for your task, from that class's own categories.** The Add Task and Edit Task windows have a new **Category** dropdown right under Class. Its choices are the categories your teacher set up for that class in Alma, like Homework, Unit Tests and Projects, or Participation and Behavior.
 
 ## Changes
-- The **Attached files** section (with Upload File / Add from Drive / Add Link) no longer appears at the bottom of a task's details popup. It stays on teacher assignments, where it's for your own files.
-- To add, rename or remove a task's resources, click **Edit** on the task. The **Resources** field there has Upload File, Add from Drive and Add Link (added in 2.19.0).
-- Clicking a resource opens it: links open in a new tab, files and photos open the same way as before.
-- Tasks with no resources don't show a Resources line.
-- Nothing changed for teacher assignments: Resources, My notes and Attached files are where they were.
+- The choices change with the class you pick. Each class lists its own categories, read from that class's page in Alma (its category totals, plus any category its assignments use).
+- **None** is always a choice, and it's the default, so a category is optional.
+- A task's category shows under its name in the details popup, the same place Alma shows an assignment's category (for example "Unit Tests · My task").
+- When you edit a task, its category is already picked. If you switch to a class that doesn't have that category, the dropdown goes back to None.
+- Tasks without a class, or with a class Alma+ doesn't recognize, only have None.
+- Categories are saved with the task, so they're kept in backups and sync to your iPad with Sync with iPad.
 - Works in both Chrome and on iPad (Safari).
 
 ## How to update
