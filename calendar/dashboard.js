@@ -1,6 +1,6 @@
 // Today dashboard for Alma+ on Alma's Overview page (/home): "Due Today",
 // "Due Tomorrow", and "Recently Updated Grades" side by side under the Schedule, then
-// "New & Changed Assignments" below them, as compact lists styled like the rows of
+// "New & Uploaded Assignments" below them, as compact lists styled like the rows of
 // Alma's To Do tables. Uses helpers from
 // alma-plus.js (loadTasks, loadSettings, getClasses, findClass, openDetails).
 
@@ -249,10 +249,9 @@ function whenTimeText(ms) {
 
 function changeRows(changes) {
   return changes.slice(0, 8).map((c) => {
-    // Updated time: when it was posted or changed, or when it was graded if that's later.
-    const updated = Math.max(c.at, (c.graded || 0) * 1000);
+    // When the teacher uploaded it (new or uploaded to), or changed its due date or name.
     const what = c.kind === "updated" ? c.what : `due ${shortDay(c.due)}`;
-    const detail = `${what} · ${c.kind === "uploaded" ? "uploaded" : "updated"} ${whenTimeText(updated)}`;
+    const detail = `${what} · ${c.kind === "updated" ? "changed" : "uploaded"} ${whenTimeText(c.at)}`;
     const grade = c.graded && c.letter ? { letter: c.letter, percent: c.percent } : null;
     const li = row({ classLine: `${c.className} · ${detail}`, title: c.name, href: c.href, grade });
     li.appendChild(dEl("div", `alma-plus-dash-tag alma-plus-dash-tag-${c.kind}`, { new: "New", uploaded: "Uploaded" }[c.kind] || "Changed"));
@@ -295,7 +294,7 @@ async function renderDashboard() {
     dash.id = "alma-plus-dashboard";
     const nextDate = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
     const gradesSlot = column("alma-plus-dash-grades", "Recently Updated Grades", [], "Loading…");
-    const changesHeading = "New & Changed Assignments";
+    const changesHeading = "New & Uploaded Assignments";
     const changesSlot = column("alma-plus-dash-changes", changesHeading, [], "Loading…", "pure-u-1");
     dash.append(
       column("alma-plus-dash-today", dayHeading(date), dueRows(day, alma, tasksOnDay(allTasks, day)), "Nothing due."),
@@ -314,7 +313,7 @@ async function renderDashboard() {
       .catch(() => gradesSlot.replaceWith(column("alma-plus-dash-grades", "Recently Updated Grades", [], "Couldn't load grades.")));
     scan
       .then(assignmentChanges)
-      .then((changes) => changesSlot.replaceWith(column("alma-plus-dash-changes", changesHeading, changeRows(changes), `No new or changed assignments in the last ${CHANGE_DAYS} days.`, "pure-u-1")))
+      .then((changes) => changesSlot.replaceWith(column("alma-plus-dash-changes", changesHeading, changeRows(changes), `No new or uploaded assignments in the last ${CHANGE_DAYS} days.`, "pure-u-1")))
       .catch(() => changesSlot.replaceWith(column("alma-plus-dash-changes", changesHeading, [], "Couldn't load assignments.", "pure-u-1")));
   } finally {
     dashRendering = false;

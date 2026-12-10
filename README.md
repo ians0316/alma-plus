@@ -135,7 +135,7 @@ Everything the extension adds is built to look like Alma itself: same fonts, col
 Alma's Overview page gets `Due Today`, `Due Tomorrow` and `Recently Updated Grades` under your
 schedule, in the same card style as Alma's schedule. Click an assignment to open Alma's popup.
 
-Below them, `New & Changed Assignments` lists assignments teachers posted in the last 3 days
+Below them, `New & Uploaded Assignments` lists assignments teachers posted in the last 3 days
 (green `New`), ones a teacher uploaded something to or edited (blue `Uploaded`), and ones whose
 due date or name changed (orange `Changed`, showing the old and new). Each one shows when it was last updated (like "updated today 3:42 PM") and its grade, if it has one.
 
@@ -197,7 +197,7 @@ Click the Alma+ icon in Chrome's toolbar to turn each part on or off:
 
 | Setting | What it controls |
 |---|---|
-| Today dashboard | Due Today, Due Tomorrow, Recently Updated Grades, and New & Changed Assignments on the Overview page |
+| Today dashboard | Due Today, Due Tomorrow, Recently Updated Grades, and New & Uploaded Assignments on the Overview page |
 | Night-before reminder | A notification of what's due tomorrow, at the time you pick (8:00 PM by default), with a **Test** button |
 | New grade alerts | A notification when a grade is posted or changed, with a **Test** button |
 | Calendar | Your work and the official school calendar on Alma's Calendar page |
@@ -287,7 +287,7 @@ settings/
 ## Roadmap
 
 - [x] Custom tasks, attached files, notes, Calendar dots and the official school calendar
-- [x] Today dashboard with New & Changed Assignments
+- [x] Today dashboard with New & Uploaded Assignments
 - [x] Night-before reminder and new grade alerts
 - [x] Gradebook tab, Grade Calculator and GPA
 - [x] Exact update times everywhere
@@ -302,7 +302,7 @@ settings/
 <details>
 <summary><b>Bugs fixed</b> (newest first)</summary>
 
-Latest GitHub release: [**v2.20.5**](https://github.com/ians0316/alma-plus/releases/tag/v2.20.5). Latest extension version: **2.20.5**.
+Latest GitHub release: [**v2.20.6**](https://github.com/ians0316/alma-plus/releases/tag/v2.20.6). Latest extension version: **2.20.6**.
 
 - **Collapsed left menu:** when it opened on hover or tap, the top bar covered the Home row.
 - **Grade alerts:** grades in classes with a Submit (cloud) button came up with no assignment name.
@@ -324,7 +324,7 @@ Latest GitHub release: [**v2.20.5**](https://github.com/ians0316/alma-plus/relea
 ## Status
 
 > [!IMPORTANT]
-> **Status:** version 2.20.5, used day to day at Seoul Academy.
+> **Status:** version 2.20.6, used day to day at Seoul Academy.
 >
 > - **Works today:** custom tasks, attached files, notes, Today dashboard, night-before reminder, new grade alerts, Calendar page, Google
 >   Calendar buttons and .ics export, class tabs, Gradebook and Grade Calculator, GPA, extra tabs, settings menu, task sync through Alma Sync on macOS, and Safari on iPad through Userscripts.

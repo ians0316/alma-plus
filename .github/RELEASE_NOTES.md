@@ -1,12 +1,11 @@
 ## Highlights
-- **📜 Long tasks scroll in their popup again.** When a task has a long description, you can now scroll down inside its popup to read all of it, on the iPad and in Chrome. Before, the popup ran off the bottom of the screen and you couldn't reach the end.
+- **📤 "New & Uploaded Assignments".** The section at the bottom of the dashboard is now called **New & Uploaded Assignments**, and its rows say when the teacher **uploaded** the assignment instead of "updated".
 
 ## Changes
-- The inside of the task popup now scrolls on its own, and the dark "Task Details" bar stays at the top while you scroll.
-- The popup is sized to the part of the screen you can actually see, so on an iPad the bottom isn't hidden behind Safari's toolbar.
-- Scrolling to the end of the popup doesn't scroll the page behind it.
-- The Add/Edit Task window got the same fix, so a long form also fits on an iPad screen.
-- Short tasks look the same as before.
+- New assignments and ones a teacher uploaded something to now say "uploaded", like "due Mon, Dec 14 · uploaded today 3:42 PM".
+- Assignments whose due date or name changed say "changed" with the time, like "due Fri, Dec 11 → Sat, Dec 12 · changed today 9:05 AM".
+- The time is when the teacher uploaded or changed it. A grade given later no longer moves this time.
+- The tags stay the same: **New** (green), **Uploaded** (blue), **Changed** (orange).
 - Works in both Chrome and on iPad (Safari).
 
 ## How to update
