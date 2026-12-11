@@ -39,7 +39,10 @@ async function loadTasks() {
 }
 
 async function saveTasks(tasks) {
-  await chrome.storage.local.set({ [STORAGE_KEY]: tasks });
+  // A score of 0 is always not done, with the red Missing mark.
+  const fixed = tasks.map((t) => (isPoints(t.points) && Number(t.points) === 0 && (t.completed || !t.missing)
+    ? { ...t, completed: false, missing: true } : t));
+  await chrome.storage.local.set({ [STORAGE_KEY]: fixed });
 }
 
 // Every write is read-modify-write, so hold a lock: two Alma tabs saving at
@@ -77,7 +80,7 @@ async function deleteTask(id) {
 function setTaskCompleted(id, completed) {
   return withTasksLock(async () => {
     const tasks = await loadTasks();
-    await saveTasks(tasks.map((task) => task.id === id ? { ...task, completed, updated: new Date().toISOString() } : task));
+    await saveTasks(tasks.map((task) => task.id === id ? { ...task, completed, missing: completed ? false : task.missing, updated: new Date().toISOString() } : task));
   });
 }
 
@@ -128,7 +131,10 @@ function normalizeTask(task) {
     type: task.type?.trim() || "",
     due: task.due,
     notes: task.notes?.trim() || "",
-    completed: task.completed ?? false,
+    // A score of 0 always means not done, with the red Missing mark.
+    completed: Number(task.points) === 0 && isPoints(task.points) ? false : task.completed ?? false,
+    // Marked Missing (Alma's red mark): goes under Missing or Revision Needed.
+    ...((task.missing === true && !task.completed) || (isPoints(task.points) && Number(task.points) === 0) ? { missing: true } : {}),
     priority: task.priority || "normal",
     end: task.end || "",
     // Your score: points you got out of points possible (both optional).
@@ -559,11 +565,11 @@ function buildCustomRow(task, columnCount, nameIndex = -1, templateRow = null, s
     const statusCell = row.cells[statusIndex];
     if (templateRow?.cells[statusIndex]?.classList.contains("status")) statusCell.classList.add("status");
     statusCell.style.textAlign = "center";
-    statusCell.dataset.sortableVal = completed ? "0" : "1";
-    if (completed) {
+    statusCell.dataset.sortableVal = completed ? "0" : task.missing ? "2" : "1";
+    if (completed || task.missing) {
       const icon = document.createElement("i");
-      icon.className = "fa fa-check green";
-      icon.title = "Done";
+      icon.className = completed ? "fa fa-check green" : "fa fa-ban red-orange";
+      icon.title = completed ? "Done" : "Missing";
       statusCell.appendChild(icon);
     }
   }
@@ -592,26 +598,28 @@ function getStatusColumnIndex(table) {
 }
 
 // Where tasks show:
-//   To Do page: upcoming and not done -> Upcoming Assignments. Done, or past
-//     its date -> off the To Do page.
-//   Class page: every task in the Upcoming list, done or past ones too (never
-//     in Past Assignments). Undo brings a done one back.
-// Past tasks never go to Missing; marking them done isn't needed.
+//   To Do page: not done -> Upcoming Assignments. Missing -> Missing or Revision
+//     Needed. Done, graded, or past its date -> off the To Do page (if it has a class page).
+//   Class page: not done -> Upcoming list. Done, Missing or graded -> Past Assignments,
+//     with Alma's green check or red mark, and its grade, % of grade and points.
 function taskPlacements(tasks, classes = []) {
   const upcomingTable = findAssignmentsTable();
+  const placements = [];
+  if (isClassPage()) {
+    const pastTable = document.querySelector(".student-assignments table.assignment-grades");
+    const toPast = (t) => (t.completed || t.missing || taskScore(t)) && pastTable;
+    if (upcomingTable) placements.push({ table: upcomingTable, tasks: tasks.filter((t) => !toPast(t)) });
+    if (pastTable) placements.push({ table: pastTable, tasks: tasks.filter(toPast) });
+    return placements;
+  }
   // A done/past task needs a class page to move to. Tasks with no class (or a
   // class name that isn't one of yours) stay on the To Do page so they never vanish.
   const hasClassPage = (t) => Boolean(findClass(classes, t.category));
-  const finished = (t) => (t.completed || isPastTask(t)) && (isClassPage() || hasClassPage(t));
-  const upcoming = tasks.filter((t) => !finished(t));
-  const past = tasks.filter(finished);
-  const placements = [];
-  if (isClassPage()) {
-    // Class pages: every task stays in the Upcoming list (never Past Assignments).
-    if (upcomingTable) placements.push({ table: upcomingTable, tasks });
-  } else if (upcomingTable) {
-    placements.push({ table: upcomingTable, tasks: upcoming });
-  }
+  const missingTable = document.querySelector("table.missing-assignments");
+  const missing = (t) => t.missing && !t.completed && missingTable;
+  const finished = (t) => (t.completed || taskScore(t) || isPastTask(t)) && hasClassPage(t);
+  if (missingTable) placements.push({ table: missingTable, tasks: tasks.filter(missing) });
+  if (upcomingTable) placements.push({ table: upcomingTable, tasks: tasks.filter((t) => !missing(t) && !finished(t)) });
   return placements;
 }
 
@@ -1137,6 +1145,46 @@ function getClasses() {
 
 // A class's grade categories ("Homework", "Participation and Behavior"...), read
 // from its class page: the category totals, plus any category an assignment uses.
+// How much of the final grade a task is worth, like Alma's "% of grade": the
+// category's weight × the task's points ÷ all points in the category (Alma's
+// graded assignments plus your graded tasks). null if it can't be worked out.
+const classGradeInfo = {};
+async function taskPercentOfGrade(task) {
+  if (!task.type || !(task.outOf > 0)) return null;
+  const match = findClass(await getClasses(), task.category);
+  if (!match?.url) return null;
+  if (!classGradeInfo[match.url]) {
+    classGradeInfo[match.url] = fetch(match.url, { credentials: "same-origin" })
+      .then((r) => (r.ok ? r.text() : ""))
+      .then((html) => {
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const key = (t) => t.replace(/\s+/g, " ").trim().toLowerCase();
+        const weights = {};
+        for (const c of doc.querySelectorAll(".category-total")) {
+          const w = parseFloat(c.querySelector(".weight")?.textContent);
+          if (w >= 0) weights[key(c.querySelector(".name")?.textContent || "")] = w;
+        }
+        const possible = {};
+        for (const r of doc.querySelectorAll("table.assignment-grades tbody tr")) {
+          const cat = r.querySelector("td.name small")?.textContent;
+          const m = r.querySelector("td.points")?.textContent.match(/([\d.]+)\s*\/\s*([\d.]+)/);
+          if (cat && m) possible[key(cat)] = (possible[key(cat)] || 0) + Number(m[2]);
+        }
+        return { weights, possible, key };
+      })
+      .catch(() => null);
+  }
+  const info = await classGradeInfo[match.url];
+  if (!info) return null;
+  const cat = info.key(task.type);
+  if (!(cat in info.weights)) return null;
+  const sameClass = (t) => (t.category || "").trim().toLowerCase() === (task.category || "").trim().toLowerCase();
+  const mine = (await loadTasks()).filter((t) => sameClass(t) && t.type && info.key(t.type) === cat && taskScore(t))
+    .reduce((n, t) => n + t.outOf, 0);
+  const total = (info.possible[cat] || 0) + mine + (taskScore(task) ? 0 : task.outOf);
+  return total ? Math.round((info.weights[cat] * task.outOf / total) * 10) / 10 : null;
+}
+
 const classCategories = {}; // class url -> Promise<string[]>
 async function getClassCategories(className) {
   const match = findClass(await getClasses(), className);
@@ -1209,6 +1257,14 @@ function openModal(existingTask = null, preset = {}) {
               <textarea class="pure-input-1" id="alma-plus-input-notes" rows="5" placeholder="Details, instructions, links..."></textarea>
             </div>
             <div class="section">
+              <label class="section-label" for="alma-plus-input-status">Status:</label>
+              <select class="pure-input-1" id="alma-plus-input-status">
+                <option value="todo">Not done</option>
+                <option value="done">Done (green check)</option>
+                <option value="missing">Missing (red mark)</option>
+              </select>
+            </div>
+            <div class="section">
               <label class="section-label" for="alma-plus-input-priority">Priority:</label>
               <select class="pure-input-1" id="alma-plus-input-priority">
                 <option value="low">Low</option>
@@ -1272,6 +1328,10 @@ function openModal(existingTask = null, preset = {}) {
   typeInput.value = existingTask?.type || "";
   modal.querySelector("#alma-plus-input-points").value = existingTask?.points ?? "";
   modal.querySelector("#alma-plus-input-outof").value = existingTask?.outOf ?? "";
+  // A score of 0 is always Missing (red mark).
+  modal.querySelector("#alma-plus-input-points").addEventListener("input", (e) => {
+    if (e.target.value.trim() !== "" && Number(e.target.value) === 0) modal.querySelector("#alma-plus-input-status").value = "missing";
+  });
   const fillTypes = async () => {
     const className = classInput.value;
     const key = className.trim().toLowerCase();
@@ -1286,6 +1346,7 @@ function openModal(existingTask = null, preset = {}) {
   fillTypes();
   modal.querySelector("#alma-plus-input-notes").value = existingTask?.notes || "";
   modal.querySelector("#alma-plus-input-priority").value = existingTask?.priority || "normal";
+  modal.querySelector("#alma-plus-input-status").value = existingTask?.completed ? "done" : existingTask?.missing ? "missing" : "todo";
   modal.querySelector("#alma-plus-input-date").value = existingTask?.due || preset.due || "";
   modal.querySelector("#alma-plus-input-end").value = existingTask?.end || "";
 
@@ -1336,6 +1397,8 @@ function openModal(existingTask = null, preset = {}) {
       priority,
       due,
       end,
+      completed: modal.querySelector("#alma-plus-input-status").value === "done",
+      missing: modal.querySelector("#alma-plus-input-status").value === "missing",
       points: pointsText === "" ? undefined : Number(pointsText),
       outOf: outOfText === "" ? undefined : Number(outOfText),
     };
@@ -1449,14 +1512,52 @@ function openDetails(task) {
     dd.appendChild(el("strong", "", value));
     dl.appendChild(dd);
   };
-  addRow("Status:", completed ? "Done" : "Not done");
+  // Status like Alma's: green check / red mark before the word.
+  {
+    dl.appendChild(el("dt", "", "Status:"));
+    dl.appendChild(document.createTextNode(" "));
+    const strong = el("strong");
+    if (completed || task.missing) {
+      const icon = el("i", completed ? "fa fa-check green" : "fa fa-ban red-orange");
+      icon.setAttribute("aria-hidden", "true");
+      strong.append(icon, " ");
+    }
+    strong.append(completed ? "Done" : task.missing ? "Missing" : "Not done");
+    const dd = el("dd");
+    dd.appendChild(strong);
+    dl.appendChild(dd);
+  }
   const hasRange = task.end && task.end > task.due;
   addRow(hasRange ? "Dates:" : "Due:",
     hasRange ? `${formatShortDate(task.due)} – ${formatShortDate(task.end)}` : formatShortDate(task.due));
   const score = taskScore(task);
-  if (score) addRow("Grade:", `${score.letter} (${percentText(score.percent)})`);
+  // "Points: 18/20 (7.5% of grade)", like Alma's popup (score in bold).
+  if (task.outOf > 0) {
+    dl.appendChild(el("dt", "", "Points:"));
+    dl.appendChild(document.createTextNode(" "));
+    const dd = el("dd");
+    dd.append(el("strong", "", isPoints(task.points) ? String(task.points) : "–"), `/${task.outOf}`);
+    dl.appendChild(dd);
+    // On the class page the row already shows it; elsewhere, work it out.
+    const shown = document.querySelector(`tr[data-alma-plus-id="${CSS.escape(task.id)}"] td.weight`)?.textContent.trim();
+    (shown ? Promise.resolve(parseFloat(shown)) : taskPercentOfGrade(task))
+      .then((pct) => { if (pct !== null && !Number.isNaN(pct)) dd.append(` (${pct}% of grade)`); });
+  }
 
-  const details = [header, dl];
+  // Graded: Alma's grade box above the details ("A (90%)", Last Updated).
+  const gradeBox = score ? (() => {
+    const box = el("div", "grade");
+    const sc = el("div", "score", `${score.letter} `);
+    sc.appendChild(el("small", "dimmed percent", `(${percentText(score.percent)})`));
+    const meta = el("div", "meta");
+    if (task.updated) {
+      const d = new Date(task.updated);
+      meta.appendChild(el("em", "updated", `Last Updated: ${d.getMonth() + 1}/${d.getDate()}/${String(d.getFullYear()).slice(-2)}, ${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`));
+    }
+    box.append(sc, meta);
+    return box;
+  })() : null;
+  const details = gradeBox ? [header, gradeBox, dl] : [header, dl];
   if (task.notes) details.push(buildDescription(task.notes));
   // The task's files show as "Resources:" under Due, like a teacher's Resources
   // (materials.js). You add or remove them in Edit Task.
