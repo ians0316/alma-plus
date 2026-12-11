@@ -35,7 +35,10 @@ let activeFilter = "all";
 
 async function loadTasks() {
   const result = await chrome.storage.local.get(STORAGE_KEY);
-  return result[STORAGE_KEY] || [];
+  // A score of 0 is always not done with the red Missing mark (also for tasks
+  // saved before that rule).
+  return (result[STORAGE_KEY] || []).map((t) => (isPoints(t.points) && Number(t.points) === 0
+    ? { ...t, completed: false, missing: true } : t));
 }
 
 async function saveTasks(tasks) {
@@ -528,11 +531,16 @@ function buildCustomRow(task, columnCount, nameIndex = -1, templateRow = null, s
   const nameAt = nameIndex > 0 ? nameIndex : columnCount - 1;
   if (templateRow?.cells[0]?.classList.contains("due")) dueCell.classList.add("due");
   if (templateRow?.cells[nameAt]?.classList.contains("name")) nameCell.classList.add("name");
+  const headerCells = [...(templateRow?.closest("table")?.querySelectorAll("thead th") || [])];
   for (let i = 0; i < columnCount; i++) {
     const cell = i === 0 ? dueCell : i === nameAt ? nameCell : document.createElement("td");
     // The column's own class (weight, points, feedback, ...): on narrow screens like
     // an iPad, Alma hides some columns by class, and the task's cells must hide too.
-    const column = templateRow?.cells[i]?.classList[0];
+    // Taken from the table's header (th.grade, th.points, ...), which every class
+    // page has; Alma's row cells don't always have the same classes.
+    const known = ["status", "grade", "weight", "points", "feedback", "updated"];
+    const th = headerCells[i];
+    const column = (th && known.find((k) => th.classList.contains(k))) || templateRow?.cells[i]?.classList[0];
     if (column && i !== 0 && i !== nameAt) cell.classList.add(column);
     row.appendChild(cell);
   }
@@ -819,6 +827,12 @@ function updateCategoryTotals(tasks) {
     a[0] += sc.earned;
     a[1] += sc.possible;
   }
+  // A category Alma doesn't list yet (no assignments in it) gets the weight the
+  // listed ones leave over (e.g. they add up to 90% -> 10%), if it's the only one.
+  const realBoxes = [...box.querySelectorAll(".category-total:not(.alma-plus-category-total)")];
+  const listedWeight = realBoxes.reduce((n, c) => n + (parseFloat(c.querySelector(".weight")?.textContent) || 0), 0);
+  const newCats = Object.keys(mine).filter((c) => !realBoxes.some((b) => key(b.querySelector(".name")?.textContent || "") === c));
+  const leftover = newCats.length === 1 && listedWeight > 0 && listedWeight < 100 ? Math.round((100 - listedWeight) * 10) / 10 : null;
   // "% of Grade" on task rows, worked out like Alma: the category's weight
   // (e.g. "15% of Final Grade") × the task's points ÷ all points in the category.
   for (const row of document.querySelectorAll("tr[data-alma-plus-row]")) {
@@ -828,7 +842,7 @@ function updateCategoryTotals(tasks) {
     cell.textContent = "";
     const cat = t.type && key(t.type);
     const el = cat && [...box.querySelectorAll(".category-total:not(.alma-plus-category-total)")].find((c) => key(c.querySelector(".name")?.textContent || "") === cat);
-    const weight = parseFloat(el?.querySelector(".weight")?.textContent);
+    const weight = el ? parseFloat(el.querySelector(".weight")?.textContent) : newCats.includes(cat) ? leftover : NaN;
     const total = (alma[cat]?.[1] || 0) + (mine[cat]?.[1] || 0) + (taskScore(t) ? 0 : t.outOf || 0);
     if (!(weight >= 0) || !(t.outOf > 0) || !total) continue;
     cell.textContent = `${Math.round((weight * t.outOf / total) * 10) / 10}%`;
@@ -866,6 +880,13 @@ function updateCategoryTotals(tasks) {
       const score = document.createElement("span");
       score.className = "score";
       setScore(score, earned, possible);
+      if (leftover !== null) {
+        const w = document.createElement("span");
+        w.className = "weight dimmed";
+        w.textContent = `${leftover}% of Final Grade`;
+        w.title = "The part of your grade the other categories leave over (Alma+)";
+        div.append(w, " ");
+      }
       div.append(name, " ", score);
       box.appendChild(div);
     }
@@ -1177,7 +1198,12 @@ async function taskPercentOfGrade(task) {
   const info = await classGradeInfo[match.url];
   if (!info) return null;
   const cat = info.key(task.type);
-  if (!(cat in info.weights)) return null;
+  if (!(cat in info.weights)) {
+    // Not listed yet: the weight the listed categories leave over.
+    const listed = Object.values(info.weights).reduce((n, w) => n + w, 0);
+    if (!(listed > 0 && listed < 100)) return null;
+    info.weights[cat] = Math.round((100 - listed) * 10) / 10;
+  }
   const sameClass = (t) => (t.category || "").trim().toLowerCase() === (task.category || "").trim().toLowerCase();
   const mine = (await loadTasks()).filter((t) => sameClass(t) && t.type && info.key(t.type) === cat && taskScore(t))
     .reduce((n, t) => n + t.outOf, 0);
