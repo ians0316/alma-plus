@@ -1,12 +1,10 @@
 ## Highlights
-- **↩️ Bring back teacher assignments that already left the To Do list.** Open the class page and find the assignment under **Past Assignments**. Click the small **Keep** on its right, and it shows up on your To Do page again.
+- **➡️ Keep / Remove sit on the right side on class pages.** On a class page, the small **Keep** (or **Remove**) link is now at the top right of the assignment's name box, the same place as on the To Do page.
 
 ## Changes
-- Alma takes an assignment off the To Do page once its due date passes, so there was no Keep link to click for ones that were already gone. They're still listed on their class page, so Keep is there now too.
-- **Keep** is on every teacher assignment on class pages, in both the Upcoming list and Past Assignments.
-- After you click Keep, the link changes to **Remove**. Remove stops keeping it, so it leaves the To Do page again.
-- A kept assignment shows on the To Do page with its real class name (not the category), its due date and its name. Click the name to open Alma's assignment popup.
-- Keep on the To Do page works the same as before.
+- **Fixed:** on class pages the link could end up in the wrong column (like next to the grade) or in the middle of the row. It now always goes in the column with the assignment's name, on the right side.
+- It no longer gets a white box behind it in Past Assignments.
+- Nothing else changed: Keep still brings an assignment back to your To Do page, and Remove stops keeping it.
 - Works in both Chrome and on iPad (Safari).
 
 ## How to update

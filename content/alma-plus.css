@@ -288,7 +288,11 @@ table.missing-assignments .alma-plus-task-actions:focus-within {
 td:has(> .alma-plus-keep-actions) {
   position: relative;
 }
-td > .alma-plus-keep-actions {
+td > .alma-plus-keep-actions,
+table.assignment-grades td > .alma-plus-keep-actions {
+  display: inline;
+  margin: 0;
+  background: none;
   position: absolute;
   top: 8px;
   right: 16px;
