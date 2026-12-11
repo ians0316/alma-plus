@@ -1,13 +1,13 @@
 ## Highlights
-- **📌 Keep teacher assignments after their due date.** On the To Do page, every teacher assignment in Upcoming Assignments now has small **Keep** and **Remove** links on the right, like the Done and Remove on your own tasks.
+- **📌 Teacher assignments stay on your list after their due date, with just a Remove link.** On the To Do page, assignments no longer disappear when their due date passes. Each one has a small **Remove** on the right; click it when you're done with that assignment.
 
 ## Changes
-- **Keep:** Alma takes an assignment off Upcoming once its due date passes. Click **Keep** and it stays in the list after that, at the top, until you're finished with it. While Alma still lists it, the link says **Kept ✓**; click it again to stop keeping it.
-- A kept assignment that Alma no longer lists shows as its own row, looking like Alma's: the due date, the class, and the name. Click the name to open Alma's assignment popup as usual.
-- Kept rows have **Done** (stop keeping it, so it leaves the list) and **Remove**.
-- **Remove:** hides a teacher assignment from the Upcoming list on this browser. It doesn't change anything in Alma, and your teacher doesn't see it.
-- Only on the To Do page. Class pages already move old assignments to Past Assignments.
-- Kept and removed assignments are saved in this browser (Chrome and iPad each have their own).
+- **Fixed:** in 2.21.0 the Keep/Remove links made the class name above each teacher assignment lose its bold, and pushed the paperclip count to after "Remove". The class line and paperclip look like Alma's again.
+- **No more Keep link.** Every teacher assignment in Upcoming Assignments is now kept automatically. When Alma takes it off Upcoming after the due date, it stays in the list (at the top) until you click **Remove**.
+- **Remove** hides that assignment from the list in this browser. It doesn't change anything in Alma, and your teacher doesn't see it.
+- An assignment that moves to **Missing or Revision Needed** isn't shown twice.
+- The kept rows look like Alma's: due date, class and name. Click the name to open Alma's assignment popup.
+- Only on the To Do page. Class pages already list old assignments under Past Assignments.
 - Works in both Chrome and on iPad (Safari).
 
 ## How to update

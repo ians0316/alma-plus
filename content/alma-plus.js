@@ -610,10 +610,10 @@ function placeRows(table, tasks, withCalendar) {
   if (withCalendar) ensureCalendarButtons(tbody);
 }
 
-// ---- Teacher assignments: Keep / Remove on the To Do page ----
-// Alma drops an assignment from Upcoming once its due date passes. "Keep" saves
-// it so it stays in the list (as its own row) until you remove it; "Remove"
-// hides it from the list. { [assignmentId]: { name, className, due, href } }
+// ---- Teacher assignments stay after their due date, until you Remove them ----
+// Alma drops an assignment from Upcoming once its due date passes. Alma+ remembers
+// every assignment it sees there, so it stays in the list (as its own row) until
+// you click Remove, which hides it. { [assignmentId]: { name, className, due, href } }
 const KEPT_KEY = "almaPlusKeptAssignments";
 const HIDDEN_KEY = "almaPlusHiddenAssignments"; // { [assignmentId]: true }
 
@@ -639,13 +639,6 @@ function keepActionLink(text, label, onClick) {
   return btn;
 }
 
-async function setKept(id, info) {
-  const { kept } = await loadKept();
-  if (info) kept[id] = info;
-  else delete kept[id];
-  await chrome.storage.local.set({ [KEPT_KEY]: kept });
-}
-
 async function hideAssignment(id) {
   const { kept, hidden } = await loadKept();
   hidden[id] = true;
@@ -653,42 +646,39 @@ async function hideAssignment(id) {
   await chrome.storage.local.set({ [HIDDEN_KEY]: hidden, [KEPT_KEY]: kept });
 }
 
-// Small "Keep  Remove" (or "Kept ✓  Remove") on each of Alma's own rows.
-function ensureKeepActions(table, kept, hidden) {
+// Remembers Alma's rows (so they stay after their due date), hides removed ones,
+// and puts a small "Remove" on the right of each. The link goes after Alma's
+// class line, so Alma's own styles for that line (bold) and the paperclip stay put.
+async function ensureKeepActions(table, kept, hidden) {
+  let changed = false;
   for (const row of getTbody(table).querySelectorAll("tr:not([data-alma-plus-row])")) {
     const id = almaAssignmentId(row);
     if (!id) continue;
     if (hidden[id]) {
       row.style.display = "none";
-      row.dataset.almaPlusHidden = "true";
       continue;
     }
+    const a = getRowAssignment(row);
+    if (a) {
+      const info = { name: a.name, className: a.category, due: toCalendarDate(a.due), href: `/home/assignment/${id}` };
+      if (JSON.stringify(kept[id]) !== JSON.stringify(info)) {
+        kept[id] = info;
+        changed = true;
+      }
+    }
     const cell = getNameCell(row);
-    if (!cell) continue;
-    const state = kept[id] ? "kept" : "not";
-    const existing = cell.querySelector(":scope > .alma-plus-keep-actions");
-    if (existing?.dataset.state === state) continue;
-    existing?.remove();
+    if (!cell || cell.querySelector(".alma-plus-keep-actions")) continue;
     const actions = document.createElement("small");
     actions.className = "alma-plus-task-actions alma-plus-keep-actions";
-    actions.dataset.state = state;
-    const a = getRowAssignment(row);
-    actions.append(
-      keepActionLink(kept[id] ? "Kept ✓" : "Keep", kept[id] ? "Stop keeping this assignment" : "Keep this assignment after its due date",
-        async () => {
-          await setKept(id, kept[id] ? null : {
-            name: a?.name || "", className: a?.category || "",
-            due: a ? toCalendarDate(a.due) : "", href: `/home/assignment/${id}`,
-          });
-          renderCustomRows();
-        }),
-      keepActionLink("Remove", "Remove this assignment from the list", async () => {
-        await hideAssignment(id);
-        renderCustomRows();
-      })
-    );
-    cell.prepend(actions);
+    actions.append(keepActionLink("Remove", "Remove this assignment from the list", async () => {
+      await hideAssignment(id);
+      renderCustomRows();
+    }));
+    const classLine = cell.querySelector(":scope > small");
+    if (classLine) classLine.after(actions);
+    else cell.appendChild(actions);
   }
+  if (changed) await chrome.storage.local.set({ [KEPT_KEY]: kept });
 }
 
 // A kept assignment Alma no longer lists: its own row, built like Alma's, whose
@@ -703,7 +693,7 @@ function buildKeptRow(id, info, columnCount, nameIndex) {
   dueCell.dataset.sortableVal = String(Math.floor(due.getTime() / 1000));
   dueCell.append(due.toLocaleDateString("en-US", { month: "short" }), document.createElement("br"), String(due.getDate()).padStart(2, "0"));
   const nameCell = document.createElement("td");
-  nameCell.className = "name alma-plus-name-cell";
+  nameCell.className = "name";
   nameCell.dataset.sortableVal = info.name;
   const classLine = document.createElement("small");
   classLine.textContent = info.className || "";
@@ -713,17 +703,12 @@ function buildKeptRow(id, info, columnCount, nameIndex) {
   link.textContent = info.name;
   const actions = document.createElement("small");
   actions.className = "alma-plus-task-actions";
-  actions.append(
-    keepActionLink("Done", `Stop keeping ${info.name}`, async () => {
-      await setKept(id, null);
-      renderCustomRows();
-    }),
-    keepActionLink("Remove", `Remove ${info.name}`, async () => {
-      await hideAssignment(id);
-      renderCustomRows();
-    })
-  );
-  nameCell.append(actions, classLine, " ", link);
+  actions.className = "alma-plus-task-actions alma-plus-keep-actions";
+  actions.append(keepActionLink("Remove", `Remove ${info.name}`, async () => {
+    await hideAssignment(id);
+    renderCustomRows();
+  }));
+  nameCell.append(classLine, actions, " ", link);
   const nameAt = nameIndex > 0 ? nameIndex : columnCount - 1;
   for (let i = 0; i < columnCount; i++) row.appendChild(i === 0 ? dueCell : i === nameAt ? nameCell : document.createElement("td"));
   return row;
@@ -731,7 +716,8 @@ function buildKeptRow(id, info, columnCount, nameIndex) {
 
 function placeKeptRows(table, kept) {
   const tbody = getTbody(table);
-  const listed = new Set([...tbody.querySelectorAll("tr:not([data-alma-plus-row])")].map(almaAssignmentId).filter(Boolean));
+  // Not when Alma still lists it anywhere on the page (Upcoming or Missing).
+  const listed = new Set([...document.querySelectorAll("tr:not([data-alma-plus-row])")].map(almaAssignmentId).filter(Boolean));
   const nameIndex = getNameColumnIndex(table);
   const columnCount = tbody.querySelector("tr:not([data-alma-plus-row])")?.cells.length || table.querySelector("thead tr")?.cells.length || 2;
   const rows = Object.entries(kept)
@@ -753,7 +739,7 @@ async function renderCustomRows() {
   // To Do page only: Keep / Remove on teacher assignments, and kept ones Alma dropped.
   const keepHere = !isClassPage() && upcomingTable;
   const { kept, hidden } = keepHere ? await loadKept() : { kept: {}, hidden: {} };
-  if (keepHere) ensureKeepActions(upcomingTable, kept, hidden);
+  if (keepHere) await ensureKeepActions(upcomingTable, kept, hidden);
 
   // Nothing about the tasks or tables changed and every row is still on the
   // page: leave the rows alone (rebuilding them on every page change was the lag).
@@ -764,7 +750,7 @@ async function renderCustomRows() {
     placements.map(({ table, tasks: here }) => [tables.indexOf(table), getActiveSort(table), here]),
   ]);
   const listedIds = keepHere
-    ? new Set([...getTbody(upcomingTable).querySelectorAll("tr:not([data-alma-plus-row])")].map(almaAssignmentId))
+    ? new Set([...document.querySelectorAll("tr:not([data-alma-plus-row])")].map(almaAssignmentId))
     : new Set();
   const expectedRows = placements.reduce((n, pl) => n + pl.tasks.length, 0) +
     Object.keys(kept).filter((id) => !listedIds.has(id)).length;

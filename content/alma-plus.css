@@ -92,8 +92,7 @@
   color: #b42318;
 }
 
-.alma-plus-name-cell .alma-plus-task-actions,
-td .alma-plus-keep-actions {
+.alma-plus-name-cell .alma-plus-task-actions {
   float: right;
   margin-left: 12px;
 }
@@ -282,4 +281,15 @@ table.missing-assignments .alma-plus-task-actions:focus-within {
 }
 .alma-plus-details header .assignment {
   padding-right: 80px;
+}
+
+/* "Remove" on teacher assignments (To Do page): top right of the name cell,
+   out of the way of Alma's class line and the paperclip. */
+td:has(> .alma-plus-keep-actions) {
+  position: relative;
+}
+td > .alma-plus-keep-actions {
+  position: absolute;
+  top: 8px;
+  right: 16px;
 }
