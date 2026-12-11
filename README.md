@@ -71,7 +71,7 @@ Alma+ icon (top bar) # settings menu, since Safari has no extension toolbar here
 
 - **Everything on the Alma pages works:** your tasks, Today dashboard, Calendar dots, class tabs, Gradebook, Grade Calculator, GPA, files and notes.
 - **Reminders and grade alerts** pop up inside Alma (top right) when you open it, instead of as iPad notifications. For alerts when Alma isn't open, use [Alma Sync](https://github.com/ians0316/alma-sync)'s Google Calendar.
-- **Sync with iPad** keeps your tasks, notes and attached files the same in Chrome and on the iPad. See [Sync with iPad](#sync-with-ipad).
+- **Sync with iPad** keeps your tasks, notes, attached files and kept assignments the same in Chrome and on the iPad. See [Sync with iPad](#sync-with-ipad).
 - Sending tasks to Notion and Google Calendar needs Alma Sync on a Mac.
 
 > [!NOTE]
