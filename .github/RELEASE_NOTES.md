@@ -1,10 +1,10 @@
 ## Highlights
-- **➡️ Keep / Remove sit on the right side on class pages.** On a class page, the small **Keep** (or **Remove**) link is now at the top right of the assignment's name box, the same place as on the To Do page.
+- **🐞 Keep no longer lands on the upload button.** On the To Do page, assignments with an upload (Submit) button showed **Keep** squeezed into that button's box. Keep and Remove now always sit at the right side of the assignment's name.
 
 ## Changes
-- **Fixed:** on class pages the link could end up in the wrong column (like next to the grade) or in the middle of the row. It now always goes in the column with the assignment's name, on the right side.
-- It no longer gets a white box behind it in Past Assignments.
-- Nothing else changed: Keep still brings an assignment back to your To Do page, and Remove stops keeping it.
+- **Fixed:** Alma's upload button also links to the assignment, so Alma+ sometimes put the Keep link in the Submit column. It now always uses the assignment name column, on the To Do page and on class pages.
+- Keep / Remove are now lined up with the Done / Remove links on your own tasks (same distance from the top and right edge).
+- The link always stays clickable, even when a long assignment name or the calendar button reaches it.
 - Works in both Chrome and on iPad (Safari).
 
 ## How to update

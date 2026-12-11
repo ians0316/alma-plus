@@ -659,7 +659,9 @@ function ensureKeepActions(table, kept) {
   for (const row of getTbody(table).querySelectorAll("tr:not([data-alma-plus-row])")) {
     const id = almaAssignmentId(row);
     // The cell holding the assignment's name link (class pages have Grade etc. after it).
-    const cell = id && row.querySelector("a[href*='/home/assignment/']")?.closest("td");
+    // Alma's name cell (td.name); the Submit cell's upload button links to the assignment too.
+    const links = [...row.querySelectorAll("a[href*='/home/assignment/']")];
+    const cell = id && (row.querySelector("td.name") || links[links.length - 1]?.closest("td"));
     if (!cell) continue;
     const state = kept[id] ? "kept" : "not";
     const existing = cell.querySelector(":scope > .alma-plus-keep-actions");
