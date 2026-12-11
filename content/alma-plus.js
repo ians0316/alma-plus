@@ -812,6 +812,20 @@ function updateCategoryTotals(tasks) {
     a[0] += sc.earned;
     a[1] += sc.possible;
   }
+  // "% of Grade" on task rows, worked out like Alma: the category's weight
+  // (e.g. "15% of Final Grade") × the task's points ÷ all points in the category.
+  for (const row of document.querySelectorAll("tr[data-alma-plus-row]")) {
+    const t = row._almaPlusTask;
+    const cell = row.querySelector("td.weight");
+    if (!t || !cell) continue;
+    cell.textContent = "";
+    const cat = t.type && key(t.type);
+    const el = cat && [...box.querySelectorAll(".category-total:not(.alma-plus-category-total)")].find((c) => key(c.querySelector(".name")?.textContent || "") === cat);
+    const weight = parseFloat(el?.querySelector(".weight")?.textContent);
+    const total = (alma[cat]?.[1] || 0) + (mine[cat]?.[1] || 0) + (taskScore(t) ? 0 : t.outOf || 0);
+    if (!(weight >= 0) || !(t.outOf > 0) || !total) continue;
+    cell.textContent = `${Math.round((weight * t.outOf / total) * 10) / 10}%`;
+  }
   // Put every box back the way Alma had it, then add your tasks in.
   box.querySelectorAll(".alma-plus-category-total").forEach((el) => el.remove());
   for (const el of box.querySelectorAll(".category-total")) {

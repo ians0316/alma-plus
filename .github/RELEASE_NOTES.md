@@ -1,18 +1,12 @@
 ## Highlights
-- **💯 Points on your own tasks.** Add Task and Edit Task have a new **Points** field: type your score and what it's **out of** (like 18 out of 20).
-- **📊 Your task grades count in Category Totals.** On the class page, a graded task is added into its category's box, so the percentage and letter include it.
-- **🖱️ Click anywhere on a task's row to open it**, like Alma's assignments. You don't have to hit the name anymore.
+- **📐 "% of Grade" for your own tasks.** On class pages, a task with points now shows how much of your final grade it's worth in the **% of Grade** column, like Alma's assignments.
 
 ## Changes
-- **Points:** both boxes are optional. Leave them empty for no grade, or fill in only "out of" if you don't know your score yet.
-- **Category Totals:** Alma+ counts the same way Alma does: all points earned in the category divided by all points possible. Letters follow Alma's scale (A 90+, B 80+, C 70+, D 60+, F below 60).
-- The task needs a **Category** (like Homework) that matches the box's name. If Alma doesn't have a box for that category yet, Alma+ adds one.
-- Remove the task or clear its points and the box goes back to exactly what Alma shows.
-- This only changes what you see on the page. Nothing in Alma changes, and teachers don't see it.
-- **Rows:** on class pages, a graded task shows its grade like Alma's ("A (90%)") in the Grade column, and "18/20" in the Points column.
-- **Popup:** the task popup shows "Grade: A (90%) · 18/20 points".
-- Kept teacher assignments on the To Do page also open when you click anywhere on their row.
-- Points sync to your iPad with your tasks.
+- Worked out the same way Alma does: the category's weight (like "15% of Final Grade") × the task's points ÷ all the points in that category.
+- Example: a 10-point Homework task in a class where Homework is 15% and already has 10 points of assignments shows **7.5%**.
+- Needs the task's **Category** to match one of the class's Category Totals boxes, and an "out of" number in **Points**. Tasks without those leave the column empty.
+- Also works for tasks where you only filled in "out of" (no score yet).
+- Alma's own rows are not changed.
 - Works in both Chrome and on iPad (Safari).
 
 ## How to update
