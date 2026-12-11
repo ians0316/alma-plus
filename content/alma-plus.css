@@ -298,3 +298,17 @@ table.assignment-grades td > .alma-plus-keep-actions {
   right: 10px;
   z-index: 1;
 }
+
+/* Whole task row opens the task, like Alma's rows. */
+tr.alma-plus-clickable {
+  cursor: pointer;
+}
+/* Points: "[score] out of [total]" on one line in Add/Edit Task. */
+.alma-plus-points-inputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.alma-plus-points-inputs input {
+  width: 7em;
+}

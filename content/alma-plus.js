@@ -92,6 +92,24 @@ function isValidDate(value) {
     date.getDate() === day;
 }
 
+function isPoints(v) {
+  return v !== undefined && v !== null && v !== "" && Number.isFinite(Number(v)) && Number(v) >= 0;
+}
+
+// Alma's letters: A 90+, B 80+, C 70+, D 60+, F below.
+function letterFor(percent) {
+  return percent >= 90 ? "A" : percent >= 80 ? "B" : percent >= 70 ? "C" : percent >= 60 ? "D" : "F";
+}
+function percentText(p) {
+  return `${Math.round(p * 10) / 10}%`;
+}
+// A task counts as graded once it has both numbers.
+function taskScore(task) {
+  if (!isPoints(task.points) || !(task.outOf > 0)) return null;
+  const percent = (100 * task.points) / task.outOf;
+  return { earned: task.points, possible: task.outOf, percent, letter: letterFor(percent) };
+}
+
 function normalizeTask(task) {
   if (!task || typeof task !== "object" || Array.isArray(task)) return null;
   if (typeof task.id !== "string" || !task.id.trim()) return null;
@@ -113,6 +131,9 @@ function normalizeTask(task) {
     completed: task.completed ?? false,
     priority: task.priority || "normal",
     end: task.end || "",
+    // Your score: points you got out of points possible (both optional).
+    ...(isPoints(task.points) ? { points: Number(task.points) } : {}),
+    ...(isPoints(task.outOf) && Number(task.outOf) > 0 ? { outOf: Number(task.outOf) } : {}),
     ...(typeof task.updated === "string" ? { updated: task.updated } : {}),
   };
 }
@@ -490,6 +511,12 @@ function buildCustomRow(task, columnCount, nameIndex = -1, templateRow = null, s
   );
   nameCell.prepend(actions);
   if (completed) row.classList.add("alma-plus-completed-row");
+  // Like Alma's rows: clicking anywhere on the row opens the task (not the buttons).
+  row.classList.add("alma-plus-clickable");
+  row.addEventListener("click", (e) => {
+    if (e.target.closest("a, button, input, label, .alma-plus-clip")) return;
+    openDetails(row._almaPlusTask);
+  });
 
   // Same cell classes as Alma's rows in this table (class pages use "due" and "name").
   const nameAt = nameIndex > 0 ? nameIndex : columnCount - 1;
@@ -512,6 +539,19 @@ function buildCustomRow(task, columnCount, nameIndex = -1, templateRow = null, s
     if (templateRow?.cells[updatedIndex]?.classList.contains("updated")) cell.classList.add("updated");
     cell.dataset.sortableVal = String(Math.floor(d.getTime() / 1000));
     cell.textContent = `${d.getMonth() + 1}/${d.getDate()}/${String(d.getFullYear()).slice(-2)}`;
+  }
+  // Grade and Points columns (class pages), written like Alma's: "A (95%)" and "19/20".
+  const score = taskScore(task);
+  for (const cell of row.cells) {
+    if (cell.classList.contains("grade") && score) {
+      cell.dataset.sortableVal = String(score.percent);
+      const small = document.createElement("small");
+      small.className = "dimmed percent";
+      small.textContent = `(${percentText(score.percent)})`;
+      cell.append(`${score.letter} `, small);
+    } else if (cell.classList.contains("points") && (score || task.outOf > 0)) {
+      cell.textContent = score ? `${score.earned}/${score.possible}` : `–/${task.outOf}`;
+    }
   }
   // The Past table has a Status column: Alma's green check if you marked the task
   // done, otherwise left empty (never "Missing").
@@ -723,6 +763,10 @@ function buildKeptRow(id, info, columnCount, nameIndex) {
     renderCustomRows();
   }));
   nameCell.append(classLine, actions, " ", link);
+  row.classList.add("alma-plus-clickable");
+  row.addEventListener("click", (e) => {
+    if (!e.target.closest("a, button")) link.click();
+  });
   const nameAt = nameIndex > 0 ? nameIndex : columnCount - 1;
   for (let i = 0; i < columnCount; i++) row.appendChild(i === 0 ? dueCell : i === nameAt ? nameCell : document.createElement("td"));
   return row;
@@ -741,6 +785,70 @@ function placeKeptRows(table, kept) {
   // Past ones go at the top, the way the list is sorted by due date.
   tbody.prepend(...rows);
   return rows.length;
+}
+
+// Class page "Category Totals": your graded tasks count toward their category,
+// the same way Alma counts (points earned / points possible in the category).
+// Alma's own numbers come from its Past Assignments rows; with no graded tasks
+// a box shows exactly what Alma shows.
+function updateCategoryTotals(tasks) {
+  const box = document.querySelector(".category-totals");
+  if (!box) return;
+  const key = (t) => t.replace(/\s+/g, " ").trim().toLowerCase();
+  const alma = {};
+  for (const r of document.querySelectorAll("table.assignment-grades tbody tr:not([data-alma-plus-row])")) {
+    const cat = r.querySelector("td.name small")?.textContent;
+    const m = r.querySelector("td.points")?.textContent.match(/([\d.]+)\s*\/\s*([\d.]+)/);
+    if (!cat || !m) continue;
+    const a = (alma[key(cat)] = alma[key(cat)] || [0, 0]);
+    a[0] += Number(m[1]);
+    a[1] += Number(m[2]);
+  }
+  const mine = {};
+  for (const t of tasks) {
+    const sc = taskScore(t);
+    if (!sc || !t.type) continue;
+    const a = (mine[key(t.type)] = mine[key(t.type)] || [0, 0]);
+    a[0] += sc.earned;
+    a[1] += sc.possible;
+  }
+  // Put every box back the way Alma had it, then add your tasks in.
+  box.querySelectorAll(".alma-plus-category-total").forEach((el) => el.remove());
+  for (const el of box.querySelectorAll(".category-total")) {
+    const score = el.querySelector(".score");
+    if (score && el.dataset.almaPlusOriginal !== undefined) score.innerHTML = el.dataset.almaPlusOriginal;
+    delete el.dataset.almaPlusOriginal;
+  }
+  const setScore = (score, earned, possible) => {
+    const p = (100 * earned) / possible;
+    const small = document.createElement("small");
+    small.className = "dimmed percent";
+    small.textContent = `(${percentText(p)})`;
+    score.replaceChildren(`${letterFor(p)} `, small);
+    score.title = "Includes your own tasks (Alma+)";
+  };
+  for (const [cat, [earned, possible]] of Object.entries(mine)) {
+    const el = [...box.querySelectorAll(".category-total")].find((c) => key(c.querySelector(".name")?.textContent || "") === cat);
+    if (el) {
+      const score = el.querySelector(".score");
+      if (!score) continue;
+      el.dataset.almaPlusOriginal = score.innerHTML;
+      const [ae, ap] = alma[cat] || [0, 0];
+      setScore(score, ae + earned, ap + possible);
+    } else {
+      // A category Alma doesn't list yet: its own box, built like Alma's.
+      const div = document.createElement("div");
+      div.className = "category-total alma-plus-category-total";
+      const name = document.createElement("h5");
+      name.className = "name";
+      name.textContent = tasks.find((t) => t.type && key(t.type) === cat).type.toUpperCase();
+      const score = document.createElement("span");
+      score.className = "score";
+      setScore(score, earned, possible);
+      div.append(name, " ", score);
+      box.appendChild(div);
+    }
+  }
 }
 
 let lastRenderKey = "";
@@ -787,6 +895,7 @@ async function renderCustomRows() {
     for (const { table, tasks: here } of placements) placeRows(table, here, table === upcomingTable);
     if (keepHere) placeKeptRows(upcomingTable, kept);
     if (upcomingTable) applyAssignmentFilter(getTbody(upcomingTable));
+    if (isClassPage()) updateCategoryTotals(tasks);
     // Paperclip counts on task rows (materials.js).
     if (typeof refreshAttachmentClips === "function") refreshAttachmentClips();
   } finally {
@@ -1072,6 +1181,14 @@ function openModal(existingTask = null, preset = {}) {
               <input type="text" class="pure-input-1" id="alma-plus-input-type" list="alma-plus-type-list" autocomplete="off" placeholder="e.g. Homework (optional)">
               <datalist id="alma-plus-type-list"></datalist>
             </div>
+            <div class="section">
+              <label class="section-label" for="alma-plus-input-points">Points:</label>
+              <span class="alma-plus-points-inputs">
+                <input type="number" min="0" step="any" inputmode="decimal" id="alma-plus-input-points" placeholder="Score" aria-label="Points you got">
+                <span>out of</span>
+                <input type="number" min="0" step="any" inputmode="decimal" id="alma-plus-input-outof" placeholder="Total" aria-label="Points possible">
+              </span>
+            </div>
           </section>
           <section class="container pure-form-stacked message-container">
             <div class="section">
@@ -1140,6 +1257,8 @@ function openModal(existingTask = null, preset = {}) {
   const typeList = modal.querySelector("#alma-plus-type-list");
   const classInput = modal.querySelector("#alma-plus-input-category");
   typeInput.value = existingTask?.type || "";
+  modal.querySelector("#alma-plus-input-points").value = existingTask?.points ?? "";
+  modal.querySelector("#alma-plus-input-outof").value = existingTask?.outOf ?? "";
   const fillTypes = async () => {
     const className = classInput.value;
     const key = className.trim().toLowerCase();
@@ -1188,6 +1307,12 @@ function openModal(existingTask = null, preset = {}) {
       return;
     }
     if (end === due) end = "";
+    const pointsText = modal.querySelector("#alma-plus-input-points").value.trim();
+    const outOfText = modal.querySelector("#alma-plus-input-outof").value.trim();
+    if ((pointsText && !isPoints(pointsText)) || (outOfText && !(isPoints(outOfText) && Number(outOfText) > 0))) {
+      alert("Points have to be numbers, and \"out of\" has to be more than 0.");
+      return;
+    }
 
     const task = {
       ...(existingTask || {}),
@@ -1198,7 +1323,11 @@ function openModal(existingTask = null, preset = {}) {
       priority,
       due,
       end,
+      points: pointsText === "" ? undefined : Number(pointsText),
+      outOf: outOfText === "" ? undefined : Number(outOfText),
     };
+    if (task.points === undefined) delete task.points;
+    if (task.outOf === undefined) delete task.outOf;
     if (existingTask) await updateTask(task);
     else await addTask({ ...task, id: taskId });
     saved = true;
@@ -1311,6 +1440,9 @@ function openDetails(task) {
   const hasRange = task.end && task.end > task.due;
   addRow(hasRange ? "Dates:" : "Due:",
     hasRange ? `${formatShortDate(task.due)} – ${formatShortDate(task.end)}` : formatShortDate(task.due));
+  const score = taskScore(task);
+  if (score) addRow("Grade:", `${score.letter} (${percentText(score.percent)}) · ${score.earned}/${score.possible} points`);
+  else if (task.outOf > 0) addRow("Points:", `out of ${task.outOf}`);
 
   const details = [header, dl];
   if (task.notes) details.push(buildDescription(task.notes));
