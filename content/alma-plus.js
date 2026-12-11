@@ -674,7 +674,9 @@ function ensureKeepActions(table, kept) {
       })
       : keepActionLink("Keep", "Keep this assignment in the list after its due date", async () => {
         const a = getRowAssignment(row);
-        await setKept(id, { name: a?.name || "", className: a?.category || "", due: a ? toCalendarDate(a.due) : "", href: `/home/assignment/${id}` });
+        // On a class page the small line is the category, so use the page's class.
+        const className = isClassPage() ? currentClassName() : a?.category || "";
+        await setKept(id, { name: a?.name || "", className, due: a ? toCalendarDate(a.due) : "", href: `/home/assignment/${id}` });
         renderCustomRows();
       }));
     const classLine = cell.querySelector(":scope > small:not(.alma-plus-keep-actions)");
@@ -738,10 +740,15 @@ async function renderCustomRows() {
   const tasks = tasksOnThisPage() ? (await loadTasks()).filter(taskBelongsHere) : [];
   const classes = isClassPage() ? [] : await getClasses();
   const placements = taskPlacements(tasks, classes);
-  // To Do page only: Keep / Remove on teacher assignments, and kept ones Alma dropped.
+  // Keep / Remove on teacher assignments. To Do page: Upcoming, plus rows for kept
+  // ones Alma dropped. Class pages: Upcoming and Past, so an assignment that's
+  // already gone from the To Do page can be kept and brought back there.
   const keepHere = !isClassPage() && upcomingTable;
-  const { kept } = keepHere ? await loadKept() : { kept: {} };
-  if (keepHere) ensureKeepActions(upcomingTable, kept);
+  const keepTables = isClassPage()
+    ? [upcomingTable, document.querySelector(".student-assignments table.assignment-grades")].filter(Boolean)
+    : keepHere ? [upcomingTable] : [];
+  const { kept } = keepTables.length ? await loadKept() : { kept: {} };
+  for (const t of keepTables) ensureKeepActions(t, kept);
 
   // Nothing about the tasks or tables changed and every row is still on the
   // page: leave the rows alone (rebuilding them on every page change was the lag).

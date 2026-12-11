@@ -1,13 +1,12 @@
 ## Highlights
-- **📌 Keep is back, and Remove only shows after you keep something.** On the To Do page, each teacher assignment has a small **Keep** on the right. Click it and the assignment stays in your list after its due date. Once it's kept, the link changes to **Remove**.
+- **↩️ Bring back teacher assignments that already left the To Do list.** Open the class page and find the assignment under **Past Assignments**. Click the small **Keep** on its right, and it shows up on your To Do page again.
 
 ## Changes
-- **Keep:** saves the assignment, so it stays in Upcoming Assignments after Alma would normally drop it (once its due date passes).
-- **Remove** only appears on assignments you kept. It stops keeping that assignment; if its due date has passed, it leaves the list.
-- Assignments are no longer kept automatically (that was 2.21.1). The list of kept and removed assignments from 2.21.1 is cleared once, so every assignment starts with Keep again. Nothing in Alma is changed.
-- Kept assignments that Alma no longer lists show at the top as rows that look like Alma's (due date, class, name). Click the name to open Alma's assignment popup.
-- The class line stays bold and the paperclip stays next to it.
-- Only on the To Do page.
+- Alma takes an assignment off the To Do page once its due date passes, so there was no Keep link to click for ones that were already gone. They're still listed on their class page, so Keep is there now too.
+- **Keep** is on every teacher assignment on class pages, in both the Upcoming list and Past Assignments.
+- After you click Keep, the link changes to **Remove**. Remove stops keeping it, so it leaves the To Do page again.
+- A kept assignment shows on the To Do page with its real class name (not the category), its due date and its name. Click the name to open Alma's assignment popup.
+- Keep on the To Do page works the same as before.
 - Works in both Chrome and on iPad (Safari).
 
 ## How to update
