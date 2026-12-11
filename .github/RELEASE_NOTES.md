@@ -1,15 +1,13 @@
 ## Highlights
-- **📎 Attached files is back in task popups.** Open one of your tasks and the **Attached files** section is at the bottom again, with **Upload File**, **Add from Drive** and **Add Link**, the same as on Alma assignments.
+- **📌 Keep teacher assignments after their due date.** On the To Do page, every teacher assignment in Upcoming Assignments now has small **Keep** and **Remove** links on the right, like the Done and Remove on your own tasks.
 
 ## Changes
-- A task now has two separate lists of files, like an Alma assignment:
-  - **Resources**, shown under Due. You add these in the Add/Edit Task window.
-  - **Attached files**, at the bottom of the popup. You add these right in the popup.
-- A file only shows in the list you added it to, so nothing appears twice.
-- Files you added before this update: ones added since the Resources field arrived (2.19.0) stay in Resources, and older ones go back to Attached files.
-- The order in the popup is: Resources under Due, the description, My notes, then Attached files. Edit is still at the top right.
-- The paperclip count on a task's row counts both lists.
-- Both lists sync to your iPad with Sync with iPad.
+- **Keep:** Alma takes an assignment off Upcoming once its due date passes. Click **Keep** and it stays in the list after that, at the top, until you're finished with it. While Alma still lists it, the link says **Kept ✓**; click it again to stop keeping it.
+- A kept assignment that Alma no longer lists shows as its own row, looking like Alma's: the due date, the class, and the name. Click the name to open Alma's assignment popup as usual.
+- Kept rows have **Done** (stop keeping it, so it leaves the list) and **Remove**.
+- **Remove:** hides a teacher assignment from the Upcoming list on this browser. It doesn't change anything in Alma, and your teacher doesn't see it.
+- Only on the To Do page. Class pages already move old assignments to Past Assignments.
+- Kept and removed assignments are saved in this browser (Chrome and iPad each have their own).
 - Works in both Chrome and on iPad (Safari).
 
 ## How to update

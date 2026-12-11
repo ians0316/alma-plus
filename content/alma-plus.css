@@ -92,7 +92,8 @@
   color: #b42318;
 }
 
-.alma-plus-name-cell .alma-plus-task-actions {
+.alma-plus-name-cell .alma-plus-task-actions,
+td .alma-plus-keep-actions {
   float: right;
   margin-left: 12px;
 }
