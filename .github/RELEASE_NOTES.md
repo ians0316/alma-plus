@@ -1,11 +1,12 @@
 ## Highlights
-- **📤 "New & Uploaded Assignments".** The section at the bottom of the dashboard is now called **New & Uploaded Assignments**, and its rows say when the teacher **uploaded** the assignment instead of "updated".
+- **🏷️ Type any category you want.** In Add Task and Edit Task, **Category** is now a box you can type into, not a fixed list. The class's categories still pop up as suggestions, so you can pick one or type a different one.
 
 ## Changes
-- New assignments and ones a teacher uploaded something to now say "uploaded", like "due Mon, Dec 14 · uploaded today 3:42 PM".
-- Assignments whose due date or name changed say "changed" with the time, like "due Fri, Dec 11 → Sat, Dec 12 · changed today 9:05 AM".
-- The time is when the teacher uploaded or changed it. A grade given later no longer moves this time.
-- The tags stay the same: **New** (green), **Uploaded** (blue), **Changed** (orange).
+- Before, the list only had the categories Alma+ could find on the class page. Alma only shows a category there once it has an assignment or a grade in it, so a class's newer or empty categories were missing and couldn't be picked.
+- Now you can type any category, such as "Lab Reports" or "Final Exam", even if Alma hasn't shown it yet.
+- Suggestions are the class's categories from Alma, plus categories you used before on your tasks for that class. They change when you change the class.
+- Category is still optional: leave the box empty for no category.
+- A task's category still shows under its name in the details popup, like "Lab Reports · My task".
 - Works in both Chrome and on iPad (Safari).
 
 ## How to update

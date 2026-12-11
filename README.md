@@ -302,7 +302,7 @@ settings/
 <details>
 <summary><b>Bugs fixed</b> (newest first)</summary>
 
-Latest GitHub release: [**v2.20.6**](https://github.com/ians0316/alma-plus/releases/tag/v2.20.6). Latest extension version: **2.20.6**.
+Latest GitHub release: [**v2.20.7**](https://github.com/ians0316/alma-plus/releases/tag/v2.20.7). Latest extension version: **2.20.7**.
 
 - **Collapsed left menu:** when it opened on hover or tap, the top bar covered the Home row.
 - **Grade alerts:** grades in classes with a Submit (cloud) button came up with no assignment name.
@@ -324,7 +324,7 @@ Latest GitHub release: [**v2.20.6**](https://github.com/ians0316/alma-plus/relea
 ## Status
 
 > [!IMPORTANT]
-> **Status:** version 2.20.6, used day to day at Seoul Academy.
+> **Status:** version 2.20.7, used day to day at Seoul Academy.
 >
 > - **Works today:** custom tasks, attached files, notes, Today dashboard, night-before reminder, new grade alerts, Calendar page, Google
 >   Calendar buttons and .ics export, class tabs, Gradebook and Grade Calculator, GPA, extra tabs, settings menu, task sync through Alma Sync on macOS, and Safari on iPad through Userscripts.

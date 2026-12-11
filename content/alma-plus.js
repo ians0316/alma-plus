@@ -921,7 +921,8 @@ function openModal(existingTask = null, preset = {}) {
             </div>
             <div class="section">
               <label class="section-label" for="alma-plus-input-type">Category:</label>
-              <select class="pure-input-1" id="alma-plus-input-type"><option value="">None</option></select>
+              <input type="text" class="pure-input-1" id="alma-plus-input-type" list="alma-plus-type-list" autocomplete="off" placeholder="e.g. Homework (optional)">
+              <datalist id="alma-plus-type-list"></datalist>
             </div>
           </section>
           <section class="container pure-form-stacked message-container">
@@ -984,24 +985,24 @@ function openModal(existingTask = null, preset = {}) {
       list.appendChild(option);
     }
   });
-  // Category choices are the chosen class's own categories, and change with the class.
-  const typeSelect = modal.querySelector("#alma-plus-input-type");
+  // Category: type anything. Suggestions are the class's categories Alma shows
+  // (Alma only lists ones that already have assignments or grades) plus ones
+  // you used before on tasks of that class. They change with the class.
+  const typeInput = modal.querySelector("#alma-plus-input-type");
+  const typeList = modal.querySelector("#alma-plus-type-list");
   const classInput = modal.querySelector("#alma-plus-input-category");
-  let wantedType = existingTask?.type || "";
+  typeInput.value = existingTask?.type || "";
   const fillTypes = async () => {
     const className = classInput.value;
-    const names = await getClassCategories(className);
+    const key = className.trim().toLowerCase();
+    const [fromAlma, tasks] = await Promise.all([getClassCategories(className), loadTasks()]);
     if (classInput.value !== className) return; // class changed meanwhile
-    const keep = typeSelect.value || wantedType;
-    typeSelect.replaceChildren(new Option("None", ""));
-    for (const n of [...names, ...(keep && !names.includes(keep) ? [keep] : [])]) typeSelect.appendChild(new Option(n, n));
-    typeSelect.value = [...typeSelect.options].some((o) => o.value === keep) ? keep : "";
-    wantedType = "";
+    const used = tasks.filter((t) => t.type && (t.category || "").trim().toLowerCase() === key).map((t) => t.type);
+    const names = [...new Set([...fromAlma, ...used])];
+    typeList.replaceChildren(...names.map((n) => new Option(n, n)));
   };
   classInput.addEventListener("change", fillTypes);
-  classInput.addEventListener("input", () => { if (findClass(classesNow, classInput.value)) fillTypes(); });
-  let classesNow = [];
-  getClasses().then((c) => { classesNow = c; });
+  classInput.addEventListener("input", fillTypes);
   fillTypes();
   modal.querySelector("#alma-plus-input-notes").value = existingTask?.notes || "";
   modal.querySelector("#alma-plus-input-priority").value = existingTask?.priority || "normal";
@@ -1024,7 +1025,7 @@ function openModal(existingTask = null, preset = {}) {
     e.preventDefault();
     const name = modal.querySelector("#alma-plus-input-name").value.trim();
     const category = modal.querySelector("#alma-plus-input-category").value.trim();
-    const type = modal.querySelector("#alma-plus-input-type").value;
+    const type = modal.querySelector("#alma-plus-input-type").value.trim();
     const notes = modal.querySelector("#alma-plus-input-notes").value.trim();
     const priority = modal.querySelector("#alma-plus-input-priority").value;
     const due = modal.querySelector("#alma-plus-input-date").value;
