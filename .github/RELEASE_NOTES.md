@@ -1,12 +1,15 @@
 ## Highlights
-- **🏷️ Type any category you want.** In Add Task and Edit Task, **Category** is now a box you can type into, not a fixed list. The class's categories still pop up as suggestions, so you can pick one or type a different one.
+- **📎 Attached files is back in task popups.** Open one of your tasks and the **Attached files** section is at the bottom again, with **Upload File**, **Add from Drive** and **Add Link**, the same as on Alma assignments.
 
 ## Changes
-- Before, the list only had the categories Alma+ could find on the class page. Alma only shows a category there once it has an assignment or a grade in it, so a class's newer or empty categories were missing and couldn't be picked.
-- Now you can type any category, such as "Lab Reports" or "Final Exam", even if Alma hasn't shown it yet.
-- Suggestions are the class's categories from Alma, plus categories you used before on your tasks for that class. They change when you change the class.
-- Category is still optional: leave the box empty for no category.
-- A task's category still shows under its name in the details popup, like "Lab Reports · My task".
+- A task now has two separate lists of files, like an Alma assignment:
+  - **Resources**, shown under Due. You add these in the Add/Edit Task window.
+  - **Attached files**, at the bottom of the popup. You add these right in the popup.
+- A file only shows in the list you added it to, so nothing appears twice.
+- Files you added before this update: ones added since the Resources field arrived (2.19.0) stay in Resources, and older ones go back to Attached files.
+- The order in the popup is: Resources under Due, the description, My notes, then Attached files. Edit is still at the top right.
+- The paperclip count on a task's row counts both lists.
+- Both lists sync to your iPad with Sync with iPad.
 - Works in both Chrome and on iPad (Safari).
 
 ## How to update

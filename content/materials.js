@@ -46,6 +46,15 @@ async function saveMaterials(bucket, items) {
   allMaterialsCache = all;
 }
 
+// A task has two kinds of files: Resources (added in the Add/Edit Task window,
+// shown under Due) and Attached files (added in the task's popup). Files saved
+// before they were split count as Resources if added once the Resources field
+// existed (2.19.0), and as Attached files if older.
+const RESOURCES_SINCE = Date.parse("2026-12-10T11:50:47+09:00");
+function isTaskResource(item) {
+  return typeof item.resource === "boolean" ? item.resource : Date.parse(item.added || 0) >= RESOURCES_SINCE;
+}
+
 async function attachmentsFor(bucket, ownerId) {
   return (await loadMaterials(bucket)).filter((i) => i.assignmentId === ownerId);
 }
@@ -310,10 +319,13 @@ function buildAttachedSection(bucket, ownerId, ownerName = "", heading = "") {
   fileInput.type = "file";
   fileInput.multiple = true;
   fileInput.hidden = true;
+  const kindTag = bucket === TASKS_BUCKET ? { resource: Boolean(heading) } : {};
 
   async function render(editing = null) {
     await convertSavedShortcuts(bucket);
-    const items = await attachmentsFor(bucket, ownerId);
+    // Tasks: the form shows Resources, the popup shows Attached files.
+    const items = (await attachmentsFor(bucket, ownerId))
+      .filter((i) => bucket !== TASKS_BUCKET || isTaskResource(i) === Boolean(heading));
     section.replaceChildren(heading ? mEl("div", "section-label", heading) : mEl("h3", "", "Attached files"), fileInput);
     const chips = mEl("ul", "resources alma-plus-chips");
     if (items.length) section.appendChild(chips);
@@ -426,7 +438,7 @@ function buildAttachedSection(bucket, ownerId, ownerName = "", heading = "") {
         const entry = { kind: "link", url, title: name || hostOf(url), updated: new Date().toISOString() };
         await saveMaterials(bucket, item
           ? all.map((i) => (i.id === item.id ? { ...i, ...entry } : i))
-          : [...all, { ...entry, id: crypto.randomUUID(), assignmentId: ownerId, assignmentName: ownerName, added: entry.updated }]);
+          : [...all, { ...entry, id: crypto.randomUUID(), assignmentId: ownerId, assignmentName: ownerName, added: entry.updated, ...kindTag }]);
       }
       render();
       refreshAttachmentClips();
@@ -471,6 +483,7 @@ function buildAttachedSection(bucket, ownerId, ownerName = "", heading = "") {
           assignmentId: ownerId,
           assignmentName: ownerName,
           added: now,
+          ...kindTag,
         });
         continue;
       }
@@ -485,6 +498,7 @@ function buildAttachedSection(bucket, ownerId, ownerName = "", heading = "") {
         assignmentId: ownerId,
         assignmentName: ownerName,
         added: now,
+        ...kindTag,
       });
     }
     try {

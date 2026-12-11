@@ -1169,7 +1169,8 @@ function openDetails(task) {
   // The task's files show as "Resources:" under Due, like a teacher's Resources
   // (materials.js). You add or remove them in Edit Task.
   const resources = settings.attachments && typeof attachmentsFor === "function"
-    ? attachmentsFor("__tasks__", task.id).then((items) => {
+    ? attachmentsFor("__tasks__", task.id).then((all) => {
+      const items = all.filter(isTaskResource);
       if (!items.length) return;
       dl.appendChild(el("dt", "", "Resources:"));
       dl.appendChild(document.createTextNode(" "));
@@ -1180,6 +1181,8 @@ function openDetails(task) {
     : null;
   // "My notes" with Add Note, like Alma assignments get (materials.js).
   if (settings.notes && typeof buildNotesSection === "function") details.push(buildNotesSection(task.id));
+  // Attached files with Upload File / Add from Drive / Add Link, like Alma assignments.
+  if (settings.attachments && typeof buildAttachedSection === "function") details.push(buildAttachedSection("__tasks__", task.id, task.name));
   // Edit sits at the right of the gray title area, next to the task name.
   const editBtn = el("button", "pure-button alma-plus-task-edit");
   editBtn.type = "button";
