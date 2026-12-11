@@ -330,6 +330,7 @@ const CLOUD_API = "https://api.github.com";
 const CLOUD_TASKS = "almaPlusCustomTasks";
 const CLOUD_NOTES = "almaPlusNotes";
 const CLOUD_FILES = "almaPlusMaterials";
+const CLOUD_KEPT = "almaPlusKept"; // teacher assignments you clicked Keep on
 const CLOUD_SEP = "|"; // bucket|id; neither contains "|"
 
 const cloudBlobName = (id) => `file-${id}.txt`;
@@ -392,7 +393,7 @@ async function cloudGetGist(token, state) {
   }
   const res = await cloudFetch(token, "/gists", {
     method: "POST",
-    body: JSON.stringify({ description: CLOUD_DESC, public: false, files: { [CLOUD_MAIN]: { content: JSON.stringify({ tasks: {}, notes: {}, files: {} }) } } }),
+    body: JSON.stringify({ description: CLOUD_DESC, public: false, files: { [CLOUD_MAIN]: { content: JSON.stringify({ tasks: {}, notes: {}, files: {}, kept: {} }) } } }),
   });
   if (!res.ok) throw new CloudError(`GitHub said ${res.status}`);
   const gist = await res.json();
@@ -473,10 +474,10 @@ async function cloudSyncOnce() {
     remote = main ? JSON.parse(await cloudFileText(main)) : {};
     blobs = Object.fromEntries(Object.entries(gist.files).filter(([n]) => n !== CLOUD_MAIN).map(([n, f]) => [n, f.raw_url]));
   }
-  remote = { tasks: {}, notes: {}, files: {}, ...(remote || {}) };
+  remote = { tasks: {}, notes: {}, files: {}, kept: {}, ...(remote || {}) };
 
   // 2. What's on this device.
-  const got = await chrome.storage.local.get([CLOUD_TASKS, CLOUD_NOTES, CLOUD_FILES]);
+  const got = await chrome.storage.local.get([CLOUD_TASKS, CLOUD_NOTES, CLOUD_FILES, CLOUD_KEPT]);
   const local = cloudLocalView(got[CLOUD_TASKS] || [], got[CLOUD_NOTES] || {}, got[CLOUD_FILES] || {});
   // Files GitHub wouldn't take stay on this device only.
   const tooBigKeys = Object.keys(local.files).filter((k) => state.tooBig[local.files[k].id]);
@@ -484,11 +485,12 @@ async function cloudSyncOnce() {
   tooBigKeys.forEach((k) => delete localShared[k]);
 
   // 3. Merge.
-  const base = state.base || { tasks: {}, notes: {}, files: {} };
+  const base = { kept: {}, ...(state.base || { tasks: {}, notes: {}, files: {} }) };
   const merged = {
     tasks: cloudMerge(base.tasks, local.tasks, remote.tasks),
     notes: cloudMerge(base.notes, local.notes, remote.notes),
     files: cloudMerge(base.files, localShared, remote.files),
+    kept: cloudMerge(base.kept, got[CLOUD_KEPT] || {}, remote.kept),
   };
 
   // 4. Download files that are new to this device.
@@ -512,9 +514,10 @@ async function cloudSyncOnce() {
   if (!cloudSame(tasks, got[CLOUD_TASKS] || [])) writes[CLOUD_TASKS] = tasks;
   if (!cloudSame(merged.notes, got[CLOUD_NOTES] || {})) writes[CLOUD_NOTES] = merged.notes;
   if (!cloudSame(materials, got[CLOUD_FILES] || {})) writes[CLOUD_FILES] = materials;
+  if (!cloudSame(merged.kept, got[CLOUD_KEPT] || {})) writes[CLOUD_KEPT] = merged.kept;
   if (Object.keys(writes).length) {
     // Something changed here while syncing: try again in a moment instead of overwriting it.
-    const now = await chrome.storage.local.get([CLOUD_TASKS, CLOUD_NOTES, CLOUD_FILES]);
+    const now = await chrome.storage.local.get([CLOUD_TASKS, CLOUD_NOTES, CLOUD_FILES, CLOUD_KEPT]);
     if (!cloudSame(now, got)) return "again";
     cloudWriting = true;
     try {
@@ -542,7 +545,7 @@ async function cloudSyncOnce() {
   }
   const wanted = new Set(Object.values(merged.files).filter((i) => i.kind !== "link").map((i) => cloudBlobName(i.id)));
   const gone = Object.keys(blobs).filter((n) => !wanted.has(n));
-  const doc = { tasks: merged.tasks, notes: merged.notes, files: merged.files };
+  const doc = { tasks: merged.tasks, notes: merged.notes, files: merged.files, kept: merged.kept };
   if (gone.length || !cloudSame(doc, remote)) {
     const files = { [CLOUD_MAIN]: { content: JSON.stringify(doc) } };
     gone.forEach((n) => { files[n] = null; });
@@ -597,7 +600,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
     chrome.storage.local.remove([CLOUD_STATE_KEY, CLOUD_STATUS_KEY]).then(() => cloudSync(true));
     return;
   }
-  if (!changes[CLOUD_TASKS] && !changes[CLOUD_NOTES] && !changes[CLOUD_FILES]) return;
+  if (!changes[CLOUD_TASKS] && !changes[CLOUD_NOTES] && !changes[CLOUD_FILES] && !changes[CLOUD_KEPT]) return;
   clearTimeout(cloudTimer);
   cloudTimer = setTimeout(() => cloudSync(true), 2000);
 });

@@ -615,18 +615,25 @@ function placeRows(table, tasks, withCalendar) {
 // and Alma+ saves it, so it stays in the list (as its own row) after that. Once
 // kept, the link says "Remove", which stops keeping it.
 // { [assignmentId]: { name, className, due, href } }
-const KEPT_KEY = "almaPlusKeptAssignments";
-const KEPT_VERSION_KEY = "almaPlusKeptVersion";
+// Synced with your other devices (Sync with iPad, background.js).
+const KEPT_KEY = "almaPlusKept";
+// Before 2.21.6 (not synced). Only kept if this device ran 2.21.2+, where you
+// clicked Keep yourself (2.21.1 kept everything by itself).
+const OLD_KEPT_KEY = "almaPlusKeptAssignments";
+const OLD_KEPT_VERSION_KEY = "almaPlusKeptVersion";
 
 async function loadKept() {
-  const r = await chrome.storage.local.get([KEPT_KEY, KEPT_VERSION_KEY]);
-  // 2.21.1 kept every assignment by itself and could hide them: start clean once.
-  if (r[KEPT_VERSION_KEY] !== 2) {
-    await chrome.storage.local.set({ [KEPT_KEY]: {}, [KEPT_VERSION_KEY]: 2 });
-    await chrome.storage.local.remove("almaPlusHiddenAssignments");
-    return { kept: {} };
+  const r = await chrome.storage.local.get([KEPT_KEY, OLD_KEPT_KEY, OLD_KEPT_VERSION_KEY]);
+  let kept = r[KEPT_KEY] || {};
+  if (r[OLD_KEPT_KEY] !== undefined || r[OLD_KEPT_VERSION_KEY] !== undefined) {
+    if (r[OLD_KEPT_VERSION_KEY] === 2) {
+      const now = new Date().toISOString();
+      for (const [id, info] of Object.entries(r[OLD_KEPT_KEY] || {})) if (!kept[id]) kept[id] = { ...info, updated: now };
+      await chrome.storage.local.set({ [KEPT_KEY]: kept });
+    }
+    await chrome.storage.local.remove([OLD_KEPT_KEY, OLD_KEPT_VERSION_KEY, "almaPlusHiddenAssignments"]);
   }
-  return { kept: r[KEPT_KEY] || {} };
+  return { kept };
 }
 
 function almaAssignmentId(row) {
@@ -648,7 +655,7 @@ function keepActionLink(text, label, onClick) {
 
 async function setKept(id, info) {
   const { kept } = await loadKept();
-  if (info) kept[id] = info;
+  if (info) kept[id] = { ...info, updated: new Date().toISOString() };
   else delete kept[id];
   await chrome.storage.local.set({ [KEPT_KEY]: kept });
 }
@@ -1504,7 +1511,7 @@ const MOVE_KEY = "almaPlusMoveToV3";
 const MOVE_KEYS = [
   "almaPlusCustomTasks", "almaPlusNotes", "almaPlusMaterials", "almaPlusSettings",
   "almaPlusGpaIncluded", "almaPlusSeenAssignments", "almaPlusAssignmentChanges",
-  "almaPlusSeenGrades", "almaPlusLastReminder",
+  "almaPlusSeenGrades", "almaPlusLastReminder", "almaPlusKept",
 ];
 async function saveMovingCopy() {
   const data = await chrome.storage.local.get(MOVE_KEYS);
