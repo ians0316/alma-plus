@@ -1,13 +1,13 @@
 ## Highlights
-- **📌 Teacher assignments stay on your list after their due date, with just a Remove link.** On the To Do page, assignments no longer disappear when their due date passes. Each one has a small **Remove** on the right; click it when you're done with that assignment.
+- **📌 Keep is back, and Remove only shows after you keep something.** On the To Do page, each teacher assignment has a small **Keep** on the right. Click it and the assignment stays in your list after its due date. Once it's kept, the link changes to **Remove**.
 
 ## Changes
-- **Fixed:** in 2.21.0 the Keep/Remove links made the class name above each teacher assignment lose its bold, and pushed the paperclip count to after "Remove". The class line and paperclip look like Alma's again.
-- **No more Keep link.** Every teacher assignment in Upcoming Assignments is now kept automatically. When Alma takes it off Upcoming after the due date, it stays in the list (at the top) until you click **Remove**.
-- **Remove** hides that assignment from the list in this browser. It doesn't change anything in Alma, and your teacher doesn't see it.
-- An assignment that moves to **Missing or Revision Needed** isn't shown twice.
-- The kept rows look like Alma's: due date, class and name. Click the name to open Alma's assignment popup.
-- Only on the To Do page. Class pages already list old assignments under Past Assignments.
+- **Keep:** saves the assignment, so it stays in Upcoming Assignments after Alma would normally drop it (once its due date passes).
+- **Remove** only appears on assignments you kept. It stops keeping that assignment; if its due date has passed, it leaves the list.
+- Assignments are no longer kept automatically (that was 2.21.1). The list of kept and removed assignments from 2.21.1 is cleared once, so every assignment starts with Keep again. Nothing in Alma is changed.
+- Kept assignments that Alma no longer lists show at the top as rows that look like Alma's (due date, class, name). Click the name to open Alma's assignment popup.
+- The class line stays bold and the paperclip stays next to it.
+- Only on the To Do page.
 - Works in both Chrome and on iPad (Safari).
 
 ## How to update

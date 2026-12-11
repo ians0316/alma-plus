@@ -610,16 +610,23 @@ function placeRows(table, tasks, withCalendar) {
   if (withCalendar) ensureCalendarButtons(tbody);
 }
 
-// ---- Teacher assignments stay after their due date, until you Remove them ----
-// Alma drops an assignment from Upcoming once its due date passes. Alma+ remembers
-// every assignment it sees there, so it stays in the list (as its own row) until
-// you click Remove, which hides it. { [assignmentId]: { name, className, due, href } }
+// ---- Teacher assignments: Keep on the To Do page ----
+// Alma drops an assignment from Upcoming once its due date passes. Click "Keep"
+// and Alma+ saves it, so it stays in the list (as its own row) after that. Once
+// kept, the link says "Remove", which stops keeping it.
+// { [assignmentId]: { name, className, due, href } }
 const KEPT_KEY = "almaPlusKeptAssignments";
-const HIDDEN_KEY = "almaPlusHiddenAssignments"; // { [assignmentId]: true }
+const KEPT_VERSION_KEY = "almaPlusKeptVersion";
 
 async function loadKept() {
-  const r = await chrome.storage.local.get([KEPT_KEY, HIDDEN_KEY]);
-  return { kept: r[KEPT_KEY] || {}, hidden: r[HIDDEN_KEY] || {} };
+  const r = await chrome.storage.local.get([KEPT_KEY, KEPT_VERSION_KEY]);
+  // 2.21.1 kept every assignment by itself and could hide them: start clean once.
+  if (r[KEPT_VERSION_KEY] !== 2) {
+    await chrome.storage.local.set({ [KEPT_KEY]: {}, [KEPT_VERSION_KEY]: 2 });
+    await chrome.storage.local.remove("almaPlusHiddenAssignments");
+    return { kept: {} };
+  }
+  return { kept: r[KEPT_KEY] || {} };
 }
 
 function almaAssignmentId(row) {
@@ -639,46 +646,41 @@ function keepActionLink(text, label, onClick) {
   return btn;
 }
 
-async function hideAssignment(id) {
-  const { kept, hidden } = await loadKept();
-  hidden[id] = true;
-  delete kept[id];
-  await chrome.storage.local.set({ [HIDDEN_KEY]: hidden, [KEPT_KEY]: kept });
+async function setKept(id, info) {
+  const { kept } = await loadKept();
+  if (info) kept[id] = info;
+  else delete kept[id];
+  await chrome.storage.local.set({ [KEPT_KEY]: kept });
 }
 
-// Remembers Alma's rows (so they stay after their due date), hides removed ones,
-// and puts a small "Remove" on the right of each. The link goes after Alma's
-// class line, so Alma's own styles for that line (bold) and the paperclip stay put.
-async function ensureKeepActions(table, kept, hidden) {
-  let changed = false;
+// A small "Keep" (or "Remove" once kept) on the right of each of Alma's rows. It
+// goes after Alma's class line, so that line stays bold and the paperclip stays put.
+function ensureKeepActions(table, kept) {
   for (const row of getTbody(table).querySelectorAll("tr:not([data-alma-plus-row])")) {
     const id = almaAssignmentId(row);
-    if (!id) continue;
-    if (hidden[id]) {
-      row.style.display = "none";
-      continue;
-    }
-    const a = getRowAssignment(row);
-    if (a) {
-      const info = { name: a.name, className: a.category, due: toCalendarDate(a.due), href: `/home/assignment/${id}` };
-      if (JSON.stringify(kept[id]) !== JSON.stringify(info)) {
-        kept[id] = info;
-        changed = true;
-      }
-    }
-    const cell = getNameCell(row);
-    if (!cell || cell.querySelector(".alma-plus-keep-actions")) continue;
+    const cell = id && getNameCell(row);
+    if (!cell) continue;
+    const state = kept[id] ? "kept" : "not";
+    const existing = cell.querySelector(":scope > .alma-plus-keep-actions");
+    if (existing?.dataset.state === state) continue;
+    existing?.remove();
     const actions = document.createElement("small");
     actions.className = "alma-plus-task-actions alma-plus-keep-actions";
-    actions.append(keepActionLink("Remove", "Remove this assignment from the list", async () => {
-      await hideAssignment(id);
-      renderCustomRows();
-    }));
-    const classLine = cell.querySelector(":scope > small");
+    actions.dataset.state = state;
+    actions.append(kept[id]
+      ? keepActionLink("Remove", "Stop keeping this assignment", async () => {
+        await setKept(id, null);
+        renderCustomRows();
+      })
+      : keepActionLink("Keep", "Keep this assignment in the list after its due date", async () => {
+        const a = getRowAssignment(row);
+        await setKept(id, { name: a?.name || "", className: a?.category || "", due: a ? toCalendarDate(a.due) : "", href: `/home/assignment/${id}` });
+        renderCustomRows();
+      }));
+    const classLine = cell.querySelector(":scope > small:not(.alma-plus-keep-actions)");
     if (classLine) classLine.after(actions);
     else cell.appendChild(actions);
   }
-  if (changed) await chrome.storage.local.set({ [KEPT_KEY]: kept });
 }
 
 // A kept assignment Alma no longer lists: its own row, built like Alma's, whose
@@ -704,8 +706,8 @@ function buildKeptRow(id, info, columnCount, nameIndex) {
   const actions = document.createElement("small");
   actions.className = "alma-plus-task-actions";
   actions.className = "alma-plus-task-actions alma-plus-keep-actions";
-  actions.append(keepActionLink("Remove", `Remove ${info.name}`, async () => {
-    await hideAssignment(id);
+  actions.append(keepActionLink("Remove", `Stop keeping ${info.name}`, async () => {
+    await setKept(id, null);
     renderCustomRows();
   }));
   nameCell.append(classLine, actions, " ", link);
@@ -738,8 +740,8 @@ async function renderCustomRows() {
   const placements = taskPlacements(tasks, classes);
   // To Do page only: Keep / Remove on teacher assignments, and kept ones Alma dropped.
   const keepHere = !isClassPage() && upcomingTable;
-  const { kept, hidden } = keepHere ? await loadKept() : { kept: {}, hidden: {} };
-  if (keepHere) await ensureKeepActions(upcomingTable, kept, hidden);
+  const { kept } = keepHere ? await loadKept() : { kept: {} };
+  if (keepHere) ensureKeepActions(upcomingTable, kept);
 
   // Nothing about the tasks or tables changed and every row is still on the
   // page: leave the rows alone (rebuilding them on every page change was the lag).
@@ -1515,7 +1517,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 
 // Tasks changed somewhere else (another tab, or Sync with iPad): show them.
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && (changes[STORAGE_KEY] || changes[KEPT_KEY] || changes[HIDDEN_KEY]) && isTaskPage()) renderCustomRows();
+  if (area === "local" && (changes[STORAGE_KEY] || changes[KEPT_KEY]) && isTaskPage()) renderCustomRows();
 });
 
 async function init() {
