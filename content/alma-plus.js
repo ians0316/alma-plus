@@ -594,8 +594,8 @@ function getStatusColumnIndex(table) {
 // Where tasks show:
 //   To Do page: upcoming and not done -> Upcoming Assignments. Done, or past
 //     its date -> off the To Do page.
-//   Class page: upcoming and not done -> Upcoming list. Done, or past its
-//     date -> Past Assignments (with a check if done). Undo brings it back.
+//   Class page: every task in the Upcoming list, done or past ones too (never
+//     in Past Assignments). Undo brings a done one back.
 // Past tasks never go to Missing; marking them done isn't needed.
 function taskPlacements(tasks, classes = []) {
   const upcomingTable = findAssignmentsTable();
@@ -607,9 +607,8 @@ function taskPlacements(tasks, classes = []) {
   const past = tasks.filter(finished);
   const placements = [];
   if (isClassPage()) {
-    const pastTable = document.querySelector(".student-assignments table.assignment-grades");
-    if (upcomingTable) placements.push({ table: upcomingTable, tasks: upcoming });
-    if (pastTable) placements.push({ table: pastTable, tasks: past });
+    // Class pages: every task stays in the Upcoming list (never Past Assignments).
+    if (upcomingTable) placements.push({ table: upcomingTable, tasks });
   } else if (upcomingTable) {
     placements.push({ table: upcomingTable, tasks: upcoming });
   }
@@ -1455,8 +1454,7 @@ function openDetails(task) {
   addRow(hasRange ? "Dates:" : "Due:",
     hasRange ? `${formatShortDate(task.due)} – ${formatShortDate(task.end)}` : formatShortDate(task.due));
   const score = taskScore(task);
-  if (score) addRow("Grade:", `${score.letter} (${percentText(score.percent)}) · ${score.earned}/${score.possible} points`);
-  else if (task.outOf > 0) addRow("Points:", `out of ${task.outOf}`);
+  if (score) addRow("Grade:", `${score.letter} (${percentText(score.percent)})`);
 
   const details = [header, dl];
   if (task.notes) details.push(buildDescription(task.notes));

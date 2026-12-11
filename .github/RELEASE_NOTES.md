@@ -1,12 +1,13 @@
 ## Highlights
-- **📐 "% of Grade" for your own tasks.** On class pages, a task with points now shows how much of your final grade it's worth in the **% of Grade** column, like Alma's assignments.
+- **📌 Your tasks stay in Upcoming on class pages.** Tasks no longer move down to **Past Assignments** when they're done or their date has passed. They stay in the class's Upcoming list.
+- **🧹 The task popup shows just the grade.** It now says "Grade: A (90%)" without the points after it.
 
 ## Changes
-- Worked out the same way Alma does: the category's weight (like "15% of Final Grade") × the task's points ÷ all the points in that category.
-- Example: a 10-point Homework task in a class where Homework is 15% and already has 10 points of assignments shows **7.5%**.
-- Needs the task's **Category** to match one of the class's Category Totals boxes, and an "out of" number in **Points**. Tasks without those leave the column empty.
-- Also works for tasks where you only filled in "out of" (no score yet).
-- Alma's own rows are not changed.
+- On class pages, done tasks stay in Upcoming with a line through them and an **Undo** link. Past-date tasks stay there too.
+- Your graded tasks still count in the class's **Category Totals** boxes.
+- Because tasks are no longer in Past Assignments, the Grade, % of Grade and Points columns aren't shown for tasks (Upcoming doesn't have those columns). The grade is in the task's popup.
+- The "Points: out of …" line was removed from the popup for tasks that only have an "out of" number.
+- The To Do page works the same as before.
 - Works in both Chrome and on iPad (Safari).
 
 ## How to update
