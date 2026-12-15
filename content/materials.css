@@ -101,32 +101,31 @@
   text-decoration: underline;
 }
 
-/* Photo viewer, above Alma's popup */
-#alma-plus-photo-overlay {
+/* File viewer for your own files (Alma's .preview-file-panel), above any popup */
+#alma-plus-file-viewer {
   position: fixed;
-  inset: 0;
-  background: rgba(65, 66, 67, 0.5);
-  z-index: 1000000;
-}
-#alma-plus-photo {
-  position: fixed;
-  top: 0;
+  top: 50%;
   left: 50%;
-  transform: translateX(-50%);
-  width: 720px;
-  max-width: calc(100vw - 32px);
+  transform: translate(-50%, -50%);
+  width: 90%;
+  height: 90%;
+  padding: 1em;
+  background-color: var(--bg, #fff);
+  box-shadow: rgb(65, 66, 67) 0 0 5px;
   z-index: 1000001;
 }
-.alma-plus-photo-full {
-  display: block;
-  max-width: 100%;
-  max-height: calc(100vh - 160px);
-  margin: 0 auto;
+#alma-plus-file-viewer > div {
+  text-align: end;
 }
-.alma-plus-photo-download {
-  display: inline-block;
-  margin-top: 10px;
-  font-size: 13px;
+#alma-plus-file-viewer > iframe {
+  width: 100%;
+  border: none;
+}
+#alma-plus-file-viewer > img {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
 }
 
 /* My notes: same layout as Attached files */

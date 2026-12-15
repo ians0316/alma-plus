@@ -1741,9 +1741,9 @@ function scheduleRender() {
 // Changes made by the class materials section don't need a re-render.
 function onlyMaterialsChanges(mutations) {
   return mutations.every((m) =>
-    m.target.closest?.(".alma-plus-clip, .alma-plus-notes, .alma-plus-attached, #alma-plus-photo") ||
+    m.target.closest?.(".alma-plus-clip, .alma-plus-notes, .alma-plus-attached, #alma-plus-file-viewer") ||
     ([...m.addedNodes, ...m.removedNodes].length > 0 &&
-      [...m.addedNodes, ...m.removedNodes].every((n) => n.nodeType === 1 && n.matches?.(".alma-plus-clip, .alma-plus-notes, .alma-plus-attached, #alma-plus-photo, #alma-plus-photo-overlay, #alma-plus-message, #alma-plus-message-mask, #alma-plus-assignments-heading"))));
+      [...m.addedNodes, ...m.removedNodes].every((n) => n.nodeType === 1 && n.matches?.(".alma-plus-clip, .alma-plus-notes, .alma-plus-attached, #alma-plus-file-viewer, #alma-plus-message, #alma-plus-message-mask, #alma-plus-assignments-heading"))));
 }
 
 // Only Alma's assignment tables (or the page area holding them) matter for task

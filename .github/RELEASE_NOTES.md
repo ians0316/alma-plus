@@ -1,13 +1,12 @@
 ## Highlights
-- **❌ Score 0 tasks get the red mark everywhere.** Tasks you saved with a score of 0 before 2.23.0 now also show as Missing (red mark), in Past Assignments, on the To Do page and in the popup.
-- **📐 % of Grade for categories Alma doesn't list yet.** A task in a category with no Alma assignments yet (like "Final") now gets a real **% of Grade**.
+- **📄 Your own files open like the teacher's.** PDFs, photos, text, video and audio you added yourself now open in the same viewer as the teacher's Resources, right inside Alma.
+- **🔲 Rounded corners on the file viewer.** It now matches Alma+'s other rounded popups.
 
 ## Changes
-- **Fixed:** the score-0 rule only applied to tasks saved after 2.23.0. It now applies to all tasks as soon as they're shown.
-- **New categories:** if a class's category boxes add up to less than 100% (like 90%), the missing part (10%) goes to your new category. Its box shows "10% of Final Grade", and your task's % of Grade is worked out from that, in both the Past Assignments column and the popup.
-- This only happens when you have exactly one category that Alma doesn't list. With two or more, Alma+ can't tell how to split it, so % of Grade stays empty.
-- **More reliable columns:** Alma+ now reads which column is Grade, % of Grade, Points and Status from the table's header, so tasks fill the right columns in every class.
-- Works in both Chrome and on iPad (Safari).
+- **Your own files:** they used to open in a new tab (PDFs) or a different popup (photos). Now they get the same window, with download and close buttons. Esc closes it too.
+- **Fixed:** the bottom of the file viewer ran into the edge of its window. It now has the same margin on every side.
+- Links still open in a new tab, and files the browser can't show (like Word files) still download.
+- **iPad (Safari):** PDFs you added still open in a new tab, because Safari there only shows the first page inside a window.
 
 ## How to update
 1. **iPad (Safari):** the update button in Userscripts doesn't work. Open [the Alma+ Safari script](https://raw.githubusercontent.com/ians0316/alma-plus/main/ipad/alma-plus.user.js) in Safari, tap **aA** (or the puzzle-piece icon) → **Userscripts** → **Install** (or **Update**), then reload Alma.

@@ -244,3 +244,19 @@ body.has-nav #nav {
 body:not(.has-nav) h1 > span.school-name::before {
   filter: brightness(0) invert(1);
 }
+
+/* File viewer (Resources, and your own files): rounded window and PDF frame.
+   The frame fills what's left under the buttons, so the bottom edge keeps the
+   same white margin as the sides instead of running into the corner. */
+.preview-file-panel {
+  border-radius: 4px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+.preview-file-panel > iframe {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  border-radius: 4px;
+}

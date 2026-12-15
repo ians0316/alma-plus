@@ -190,7 +190,7 @@ function calPanel(title, extraClass = "") {
   document.body.append(overlay, panel);
   calLock();
   const onKey = (e) => {
-    if (e.key === "Escape" && !document.getElementById("alma-plus-photo") && !document.getElementById("alma-plus-message")) close();
+    if (e.key === "Escape" && !document.getElementById("alma-plus-file-viewer") && !document.getElementById("alma-plus-message")) close();
   };
   const close = () => {
     overlay.remove();

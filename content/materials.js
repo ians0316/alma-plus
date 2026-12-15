@@ -233,74 +233,80 @@ function showAlmaMessage(text) {
 function openMaterial(item) {
   if (item.kind === "link") {
     window.open(item.url, "_blank", "noopener");
-  } else if (item.kind === "photo") {
-    openPhoto(item);
-  } else {
-    const url = dataUrlToBlobUrl(item.data);
-    if (/^(application\/pdf|text\/|image\/|video\/|audio\/)/.test(item.mime || "")) {
-      window.open(url, "_blank", "noopener");
-    } else {
-      const a = mEl("a");
-      a.href = url;
-      a.download = item.fileName || item.title;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    }
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return;
   }
+  const mime = item.mime || (item.kind === "photo" ? "image/jpeg" : "");
+  const url = dataUrlToBlobUrl(item.data);
+  const name = item.fileName || item.title;
+  if (item.kind === "photo" || /^(application\/pdf|text\/|image\/|video\/|audio\/)/.test(mime)) {
+    // iPad/iPhone Safari shows only a PDF's first page inside a page, so use a tab.
+    const isIOS = /iPad|iPhone/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (isIOS && mime === "application/pdf") {
+      window.open(url, "_blank", "noopener");
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } else {
+      openFileViewer(url, name, mime);
+    }
+    return;
+  }
+  const a = mEl("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
-// Photo viewer built from the classes of Alma's own popups, shown above them.
-function openPhoto(item) {
-  closePhoto();
-  const overlay = mEl("div");
-  overlay.id = "alma-plus-photo-overlay";
-  overlay.addEventListener("click", closePhoto);
-
-  const panel = mEl("div", "alma-modal-base yui3-widget yui3-panel alma-plus-photo-panel");
-  panel.id = "alma-plus-photo";
+// The same file viewer Alma opens for a teacher's Resources (its own
+// .preview-file-panel markup and classes): download and close buttons at the
+// top right, the file below. Shown above any popup.
+function openFileViewer(url, name, mime) {
+  closeFileViewer();
+  const panel = mEl("div", "preview-file-panel");
+  panel.id = "alma-plus-file-viewer";
+  panel.dataset.url = url;
   panel.setAttribute("role", "dialog");
-  panel.setAttribute("aria-label", item.title);
-  const content = mEl("div", "yui3-panel-content yui3-widget-stdmod");
-  const hd = mEl("div", "yui3-widget-hd", item.title);
-  const buttons = mEl("span", "yui3-widget-buttons");
-  const close = mEl("button", "yui3-button yui3-button-close", "Close");
+  panel.setAttribute("aria-label", name);
+  const bar = mEl("div");
+  const download = mEl("a", "pure-button pure-button-link");
+  download.href = url;
+  download.download = name;
+  download.title = "Download";
+  download.appendChild(mEl("i", "fas fa-cloud-download-alt fa-2x"));
+  const close = mEl("button", "pure-button pure-button-link");
   close.type = "button";
-  close.addEventListener("click", closePhoto);
-  buttons.appendChild(close);
-  hd.appendChild(buttons);
-
-  const bd = mEl("div", "yui3-widget-bd");
-  const img = mEl("img", "alma-plus-photo-full");
-  img.src = item.data;
-  img.alt = item.title;
-  const download = mEl("a", "alma-plus-photo-download", "Download");
-  download.href = item.data;
-  download.download = item.fileName || `${item.title}.jpg`;
-  bd.append(img, download);
-
-  content.append(hd, bd);
-  panel.appendChild(content);
-  document.body.append(overlay, panel);
+  close.title = "Close";
+  close.setAttribute("aria-label", "Close");
+  close.appendChild(mEl("i", "fas fa-times-circle fa-2x"));
+  close.addEventListener("click", closeFileViewer);
+  bar.append(download, close);
+  const isImage = mime.startsWith("image/");
+  const frame = mEl(isImage ? "img" : "iframe");
+  if (isImage) frame.alt = name;
+  else frame.title = name;
+  if (mime.startsWith("text/")) frame.setAttribute("sandbox", ""); // a saved web page can't run scripts in Alma
+  frame.src = url;
+  panel.append(bar, frame);
+  document.body.appendChild(panel);
   mLockScroll();
-  document.addEventListener("keydown", closePhotoOnEscape, true);
+  document.addEventListener("keydown", closeFileViewerOnEscape, true);
   close.focus();
 }
 
-function closePhoto() {
-  const panel = document.getElementById("alma-plus-photo");
+function closeFileViewer() {
+  const panel = document.getElementById("alma-plus-file-viewer");
   if (!panel) return;
-  document.getElementById("alma-plus-photo-overlay")?.remove();
   panel.remove();
+  URL.revokeObjectURL(panel.dataset.url);
   mUnlockScroll();
-  document.removeEventListener("keydown", closePhotoOnEscape, true);
+  document.removeEventListener("keydown", closeFileViewerOnEscape, true);
 }
 
-function closePhotoOnEscape(e) {
+function closeFileViewerOnEscape(e) {
   if (e.key === "Escape") {
-    e.stopPropagation(); // close only the photo, not the popup under it
-    closePhoto();
+    e.stopPropagation(); // close only the file, not the popup under it
+    closeFileViewer();
   }
 }
 
@@ -834,7 +840,7 @@ async function startAttachments() {
   }, true);
 
   refreshAttachmentClips();
-  const OURS = "#alma-plus-assignments-heading, #alma-plus-message, #alma-plus-message-mask, .alma-plus-clip, .alma-plus-notes, .alma-plus-attached, #alma-plus-photo, #alma-plus-photo-overlay, .alma-plus-popup-time";
+  const OURS = "#alma-plus-assignments-heading, #alma-plus-message, #alma-plus-message-mask, .alma-plus-clip, .alma-plus-notes, .alma-plus-attached, #alma-plus-file-viewer, .alma-plus-popup-time";
   let popupPending = false;
   let clipTimer = null;
   new MutationObserver((mutations) => {
