@@ -1,12 +1,9 @@
 ## Highlights
-- **📄 Your own files open like the teacher's.** PDFs, photos, text, video and audio you added yourself now open in the same viewer as the teacher's Resources, right inside Alma.
-- **🔲 Rounded corners on the file viewer.** It now matches Alma+'s other rounded popups.
+- **↔️ File viewer is back to its full size.** 2.23.2 made it about 30 pixels smaller by accident.
 
 ## Changes
-- **Your own files:** they used to open in a new tab (PDFs) or a different popup (photos). Now they get the same window, with download and close buttons. Esc closes it too.
-- **Fixed:** the bottom of the file viewer ran into the edge of its window. It now has the same margin on every side.
-- Links still open in a new tab, and files the browser can't show (like Word files) still download.
-- **iPad (Safari):** PDFs you added still open in a new tab, because Safari there only shows the first page inside a window.
+- **Fixed:** the file viewer is the same size as Alma's original again, and keeps the rounded corners and even margins from 2.23.2.
+- Works in both Chrome and on iPad (Safari).
 
 ## How to update
 1. **iPad (Safari):** the update button in Userscripts doesn't work. Open [the Alma+ Safari script](https://raw.githubusercontent.com/ians0316/alma-plus/main/ipad/alma-plus.user.js) in Safari, tap **aA** (or the puzzle-piece icon) → **Userscripts** → **Install** (or **Update**), then reload Alma.
