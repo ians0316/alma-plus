@@ -1,8 +1,10 @@
 ## Highlights
-- **↔️ File viewer is back to its full size.** 2.23.2 made it about 30 pixels smaller by accident.
+- **📋 Your tasks stay out of the Missing list.** When your teachers have nothing coming up, Alma leaves out its Upcoming list. Alma+ used to put your tasks and kept assignments in Missing or Revision Needed instead. Now it adds the Upcoming Assignments list itself.
 
 ## Changes
-- **Fixed:** the file viewer is the same size as Alma's original again, and keeps the rounded corners and even margins from 2.23.2.
+- **Fixed:** on the To Do page with no teacher assignments coming up, your tasks and kept assignments showed under **Missing or Revision Needed**, without the red mark. They now go under **Upcoming Assignments**, like normal.
+- The **+ Add my own task** buttons sit above that Upcoming list too.
+- Tasks you marked Missing (or scored 0) still go under Missing or Revision Needed, as before.
 - Works in both Chrome and on iPad (Safari).
 
 ## How to update

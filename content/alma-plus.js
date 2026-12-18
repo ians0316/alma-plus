@@ -153,7 +153,9 @@ function findAssignmentsTable() {
   // On class pages, tasks only go in the Upcoming list, never in Past.
   if (isClassPage()) return null;
 
-  const tables = document.querySelectorAll("table");
+  // Never the Missing list: when Alma has no Upcoming list, tasks and kept
+  // assignments would land there (ensureUpcomingSection adds one instead).
+  const tables = document.querySelectorAll("table:not(.missing-assignments)");
   for (const table of tables) {
     const headerText = (
       table.querySelector("thead")?.textContent ||
@@ -1683,16 +1685,18 @@ function ensureAssignmentsHeading() {
   block.querySelector(".segmented-control, table")?.before(heading);
 }
 
-// Alma only draws "Upcoming Assignments" on a class page when the teacher has
-// upcoming work there. Without it your tasks (and the Add button) have nowhere
-// to go, so build the same block Alma uses: heading + table on the right, and
-// the "Past Assignments" heading on the left.
+// Alma only draws "Upcoming Assignments" (on a class page, or on the To Do page)
+// when the teacher has upcoming work. Without it your tasks, kept assignments and
+// the Add button have nowhere to go, so build the same block Alma uses: heading +
+// table on the right, and the "Past Assignments" heading on the left (class pages).
 function ensureUpcomingSection() {
-  if (!isClassPage() || !tasksOnThisPage()) return;
-  const control = document.querySelector(".student-assignments .segmented-control");
-  if (!control || control.querySelector("table.upcoming-assignments")) return;
+  if (!tasksOnThisPage()) return;
+  const control = document.querySelector(isClassPage()
+    ? ".student-assignments .segmented-control"
+    : ".segmented-control:has(table.missing-assignments)");
+  if (!control || document.querySelector("table.upcoming-assignments")) return;
 
-  const past = control.querySelector(".segment-content");
+  const past = isClassPage() && control.querySelector(".segment-content");
   if (past && !past.querySelector("h4.module-heading")) {
     const h = document.createElement("h4");
     h.className = "module-heading";
@@ -1709,7 +1713,8 @@ function ensureUpcomingSection() {
   label.textContent = "Upcoming";
   const segment = document.createElement("div");
   segment.className = "segment-content";
-  segment.dataset.almaPlusUpcoming = "1";
+  // Class pages hide it while empty; on the To Do page it holds the Add button.
+  if (isClassPage()) segment.dataset.almaPlusUpcoming = "1";
   const heading = document.createElement("h4");
   heading.className = "module-heading";
   heading.textContent = "Upcoming Assignments";
